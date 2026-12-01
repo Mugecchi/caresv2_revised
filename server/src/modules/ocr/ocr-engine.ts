@@ -8,6 +8,7 @@ import {
   ALLOWED_OCR_MIMES,
   UPLOAD_LIMITS
 } from "@repo/shared";
+import { env } from "../../config/env.js";
 import {
   AppError,
   BadRequestError,
@@ -20,6 +21,15 @@ const execFileAsync = promisify(execFile);
 
 const SUBPROCESS_TIMEOUT_MS = 30_000;
 const MIN_EMBEDDED_TEXT_ALNUM = 80;
+
+function resolveOcrBinary(tool: "tesseract" | "pdftotext" | "pdftoppm" | "pdfinfo"): string {
+  const isWin = process.platform === "win32";
+  if (tool === "tesseract") {
+    return env.TESSERACT_PATH ?? (isWin ? "tesseract.exe" : "tesseract");
+  }
+  const exeName = isWin ? `${tool}.exe` : tool;
+  return env.POPPLER_BIN_DIR ? path.join(env.POPPLER_BIN_DIR, exeName) : exeName;
+}
 
 export interface RawOcrResult {
   method: "pdf-text" | "tesseract-ocr" | "image-ocr";
@@ -39,9 +49,10 @@ function isErrnoCode(err: unknown, code: string): boolean {
 }
 
 async function runBinary(
-  binary: string,
+  tool: "tesseract" | "pdftotext" | "pdftoppm" | "pdfinfo",
   args: string[]
 ): Promise<{ stdout: string; stderr: string }> {
+  const binary = resolveOcrBinary(tool);
   try {
     const result = await execFileAsync(binary, args, {
       timeout: SUBPROCESS_TIMEOUT_MS,
@@ -54,7 +65,7 @@ async function runBinary(
   } catch (err) {
     if (isErrnoCode(err, "ENOENT")) {
       throw new AppError(
-        `OCR dependency "${binary}" is not installed on this server. Install Poppler (pdftoppm/pdftotext) and Tesseract OCR to use document scanning.`,
+        `OCR dependency "${binary}" was not found. Install Poppler and Tesseract OCR (or set TESSERACT_PATH / POPPLER_BIN_DIR in server/.env).`,
         503
       );
     }

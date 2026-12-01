@@ -27,7 +27,11 @@ const rawEnvSchema = z.object({
   JWT_ACCESS_EXPIRES_IN: z.string().min(2).default("15m"),
   JWT_REFRESH_EXPIRES_IN: z.string().min(2).default("7d"),
   UPLOADS_DIR: z.string().min(1).default("./uploads"),
-  TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0)
+  TRUST_PROXY: z.coerce.number().int().min(0).max(10).default(0),
+  TESSERACT_PATH: z.string().trim().min(1).optional(),
+  POPPLER_BIN_DIR: z.string().trim().min(1).optional(),
+  SERVE_CLIENT_DIST: z.enum(["true", "false"]).default("false"),
+  CLIENT_DIST_DIR: z.string().trim().min(1).default("../client/dist")
 });
 
 const parsed = rawEnvSchema.safeParse(process.env);
@@ -70,7 +74,11 @@ export const env = {
   JWT_ACCESS_EXPIRES_IN: data.JWT_ACCESS_EXPIRES_IN,
   JWT_REFRESH_EXPIRES_IN: data.JWT_REFRESH_EXPIRES_IN,
   UPLOADS_DIR: path.resolve(data.UPLOADS_DIR),
-  TRUST_PROXY: data.TRUST_PROXY
+  TRUST_PROXY: data.TRUST_PROXY,
+  TESSERACT_PATH: data.TESSERACT_PATH,
+  POPPLER_BIN_DIR: data.POPPLER_BIN_DIR,
+  SERVE_CLIENT_DIST: data.SERVE_CLIENT_DIST === "true",
+  CLIENT_DIST_DIR: path.resolve(data.CLIENT_DIST_DIR)
 } as const;
 
 export type AppEnv = typeof env;

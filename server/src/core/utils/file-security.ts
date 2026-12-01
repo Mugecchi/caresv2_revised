@@ -218,6 +218,15 @@ export interface ResolvedStoredFile {
   mimeType: string;
 }
 
+function isPathWithinRoot(root: string, candidate: string): boolean {
+  if (process.platform === "win32") {
+    const normRoot = root.toLowerCase();
+    const normCand = candidate.toLowerCase();
+    return normCand === normRoot || normCand.startsWith(`${normRoot}${path.sep}`);
+  }
+  return candidate === root || candidate.startsWith(`${root}${path.sep}`);
+}
+
 export async function resolveStoredFilePath(
   uploadsDir: string,
   rawStoredPath: string | null | undefined
@@ -230,10 +239,7 @@ export async function resolveStoredFilePath(
   const rootAbs = path.resolve(uploadsDir);
   const candidateAbs = path.resolve(rootAbs, relativePath);
 
-  if (
-    candidateAbs !== rootAbs &&
-    !candidateAbs.startsWith(`${rootAbs}${path.sep}`)
-  ) {
+  if (!isPathWithinRoot(rootAbs, candidateAbs)) {
     throw new BadRequestError("Path escapes upload storage root.");
   }
 
@@ -246,10 +252,7 @@ export async function resolveStoredFilePath(
     throw new NotFoundError("Stored file could not be found on disk.");
   }
 
-  if (
-    realCandidate !== realRoot &&
-    !realCandidate.startsWith(`${realRoot}${path.sep}`)
-  ) {
+  if (!isPathWithinRoot(realRoot, realCandidate)) {
     throw new BadRequestError("Resolved symlink escapes upload storage root.");
   }
 

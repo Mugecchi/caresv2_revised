@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type Express } from "express";
@@ -40,7 +42,13 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
         useDefaults: false,
         directives: {
           "default-src": ["'self'"],
-          "object-src": ["'self'"],
+          "script-src": ["'self'"],
+          "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+          "font-src": ["'self'", "https://fonts.gstatic.com", "data:"],
+          "img-src": ["'self'", "data:", "blob:"],
+          "frame-src": ["'self'", "blob:"],
+          "object-src": ["'self'", "blob:"],
+          "connect-src": ["'self'", deps.clientUrl],
           "frame-ancestors": ["'self'", deps.clientUrl]
         }
       }
@@ -69,6 +77,15 @@ export function createApp(overrides: Partial<AppDependencies> = {}): Express {
       limiters
     })
   );
+
+  // Optional single-process production mode (ideal for Windows Server behind IIS/Cloudflare/Caddy)
+  if (env.SERVE_CLIENT_DIST && fs.existsSync(env.CLIENT_DIST_DIR)) {
+    const indexHtmlPath = path.join(env.CLIENT_DIST_DIR, "index.html");
+    app.use(express.static(env.CLIENT_DIST_DIR, { maxAge: "1h" }));
+    app.get(/^(?!\/api(?:\/|$)).*/, (_req, res) => {
+      res.sendFile(indexHtmlPath);
+    });
+  }
 
   app.use(notFoundHandler);
   app.use(errorHandler);
