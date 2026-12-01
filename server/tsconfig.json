@@ -1,0 +1,14 @@
+﻿{
+	"extends": "../tsconfig.base.json",
+	"references": [{ "path": "../shared" }],
+	"compilerOptions": {
+		"module": "NodeNext",
+		"moduleResolution": "NodeNext",
+		"rootDir": "src",
+		"outDir": "dist",
+		"composite": true,
+		"types": ["node"],
+		"disableSourceOfProjectReferenceRedirect": true
+	},
+	"include": ["src"]
+}
