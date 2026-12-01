@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "fullstack-starter",
   "private": true,
   "version": "1.0.0",
@@ -7,6 +7,7 @@
     "dev": "pnpm --filter @repo/shared build && pnpm --parallel --filter client --filter server dev",
     "build": "pnpm --recursive build",
     "lint": "pnpm --recursive lint",
+    "test": "pnpm --recursive --if-present test",
     "typecheck": "pnpm --recursive typecheck",
     "format": "prettier --write ."
   },

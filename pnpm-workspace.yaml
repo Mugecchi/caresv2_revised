@@ -1,4 +1,12 @@
-﻿packages:
+packages:
   - "client"
   - "server"
   - "shared"
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  msw: false
+  prisma: true
+overrides:
+  zod: '^4.6.6'
+  effect: '^3.22.1'

@@ -1,14 +1,30 @@
-﻿import type { RequestHandler } from "express";
-import { healthResponseSchema } from "@repo/shared";
+import type { Request, Response } from "express";
+import { HTTP_STATUS, type HealthResponse } from "@repo/shared";
+import { checkDatabaseHealth, type DbClient } from "../../core/database/index.js";
 
-export const getHealth: RequestHandler = (_req, res) => {
-  const response = healthResponseSchema.parse({
-    status: "ok",
-    timestamp: new Date().toISOString()
-  });
+export function createHealthController(db: DbClient) {
+  return {
+    async check(_req: Request, res: Response): Promise<void> {
+      const dbOk = await checkDatabaseHealth(db);
+      const payload: HealthResponse = {
+        status: dbOk ? "ok" : "error",
+        database: dbOk ? "connected" : "disconnected",
+        timestamp: new Date().toISOString()
+      };
 
-  res.status(200).json({
-    success: true,
-    data: response
-  });
-};
+      if (!dbOk) {
+        res.status(HTTP_STATUS.SERVICE_UNAVAILABLE).json({
+          success: false,
+          message: "Database connectivity check failed.",
+          data: payload
+        });
+        return;
+      }
+
+      res.status(HTTP_STATUS.OK).json({
+        success: true,
+        data: payload
+      });
+    }
+  };
+}

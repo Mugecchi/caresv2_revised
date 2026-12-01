@@ -1,4 +1,4 @@
-﻿# Full-stack Application Starter
+# Full-stack Application Starter
 
 You are working in a reusable full-stack application template.
 

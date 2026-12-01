@@ -1,6 +1,9 @@
-﻿import type { RequestHandler } from "express";
-import { AppError } from "../errors/app-error.js";
+import type { Request, Response } from "express";
+import { HTTP_STATUS } from "@repo/shared";
 
-export const notFound: RequestHandler = (req, _res, next) => {
-  next(new AppError(`Route not found: ${req.method} ${req.originalUrl}`, 404));
-};
+export function notFoundHandler(req: Request, res: Response): void {
+  res.status(HTTP_STATUS.NOT_FOUND).json({
+    success: false,
+    message: `Route ${req.method} ${req.originalUrl} not found.`
+  });
+}

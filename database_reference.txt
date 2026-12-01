@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+
+model documentation_reports {
+  id                Int         @id @default(autoincrement())
+  ordinance_id      Int?
+  related_documents String?     @db.Text
+  filepath          String?     @db.Text
+  ordinances        ordinances? @relation(fields: [ordinance_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "documentation_reports_ibfk_1")
+
+  @@index([ordinance_id], map: "ordinance_id")
+}
+
+
+model ordinances {
+  id                        Int                         @id @default(autoincrement())
+  title                     String?                     @db.Text
+  number                    String?                     @db.VarChar(50)
+  date_issued               String?                     @db.VarChar(255)
+  details                   String?                     @db.Text
+  date_effectivity          String?                     @db.VarChar(255)
+  status                    String?                     @db.VarChar(50)
+  related_ordinances        String?                     @db.Text
+  file_path                 String?                     @db.VarChar(255)
+  document_type             String?                     @db.VarChar(50)
+  is_deleted                Boolean                     @default(false)
+  sponsor                   String?                     @db.VarChar(255)
+  download_count            Int?
+  budget_allocation         budget_allocation[]
+  coverage_scope            coverage_scope?
+  documentation_reports     documentation_reports[]
+  impact_assessment         impact_assessment[]
+  monitoring_compliance     monitoring_compliance[]
+  objectives_implementation objectives_implementation[]
+  records_logs              records_logs[]
+}
+
+model records_logs {
+  id           Int         @id @default(autoincrement())
+  user_id      Int?
+  ordinance_id Int?
+  action       String?     @db.Text
+  timestamp    DateTime?   @db.DateTime(0)
+  deleted_at   DateTime?   @db.DateTime(0)
+  users        users?      @relation(fields: [user_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "records_logs_ibfk_1")
+  ordinances   ordinances? @relation(fields: [ordinance_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "records_logs_ibfk_2")
+
+  @@index([ordinance_id], map: "records_logs_ibfk_2")
+  @@index([user_id], map: "user_id")
+}
+
+model sponsor {
+  sponsor_id   Int      @id @default(autoincrement())
+  sponsor_name String   @db.VarChar(255)
+  is_active    Boolean? @default(true)
+  title        String?  @db.VarChar(255)
+}
+
+model users {
+  id              Int            @id @default(autoincrement())
+  username        String         @unique(map: "username") @db.VarChar(50)
+  password        String         @db.VarChar(255)
+  role            String?        @db.VarChar(50)
+  user_firstname  String         @db.VarChar(250)
+  user_middlename String         @db.VarChar(250)
+  user_lastname   String         @db.VarChar(250)
+  user_office     String         @db.VarChar(250)
+  user_email      String         @db.VarChar(250)
+  user_image      String?        @db.VarChar(250)
+  records_logs    records_logs[]
+}
+
+model viewers {
+  id         Int       @id @default(autoincrement())
+  ip_address String?   @db.VarChar(45)
+  user_agent String?   @db.Text
+  timestamp  DateTime? @default(now()) @db.DateTime(0)
+}

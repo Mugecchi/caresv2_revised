@@ -34,3 +34,6 @@ Thumbs.db
 
 # Prisma generated client
 server/src/generated/
+
+# Local uploaded files
+server/uploads/

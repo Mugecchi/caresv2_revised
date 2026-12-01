@@ -1,8 +1,13 @@
-﻿import { Router } from "express";
-import { getHealth } from "./health.controller.js";
+import { Router } from "express";
+import type { DbClient } from "../../core/database/index.js";
+import { asyncHandler } from "../../core/middleware/types.js";
+import { createHealthController } from "./health.controller.js";
 
-const router = Router();
+export function createHealthRouter(db: DbClient): Router {
+  const router = Router();
+  const controller = createHealthController(db);
 
-router.get("/", getHealth);
+  router.get("/", asyncHandler(controller.check));
 
-export default router;
+  return router;
+}
