@@ -1,10 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { FileText } from "lucide-react";
+import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { RoleBadge } from "@/components/domain/role-badge";
 import { StatusBadge } from "@/components/domain/status-badge";
+import { ThemeToggle } from "@/components/domain/theme-toggle";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { ErrorAlert } from "@/components/feedback/error-alert";
+import { RecordsOrbitCube } from "@/features/public-portal/components/records-orbit-cube";
 import {
   formatFileSize,
   formatFullName,
@@ -77,5 +80,54 @@ describe("CARES Frontend Unit & Component Tests", () => {
     useAuthStore.getState().clearUser();
     expect(useAuthStore.getState().status).toBe("unauthenticated");
     expect(useAuthStore.getState().user).toBeNull();
+  });
+
+  it("renders RecordsOrbitCube with clickable orbiting records and pause/resume toggle", () => {
+    render(
+      <MemoryRouter>
+        <RecordsOrbitCube
+          records={[
+            {
+              id: 42,
+              number: "EO no. 2026-001",
+              title: "City Disaster Council Reorganization",
+              documentType: "Executive Order",
+              status: "Approved",
+              sponsor: "Office of the City Mayor",
+              dateIssued: "2026-01-12",
+              dateEffectivity: null,
+              downloadCount: 5,
+              hasFile: true,
+              fileName: "eo-2026-001.pdf",
+              reportsCount: 0
+            }
+          ]}
+        />
+      </MemoryRouter>
+    );
+
+    const recordLink = screen.getByRole("link", { name: /EO no\. 2026-001/i });
+    expect(recordLink).toHaveAttribute("href", "/ordinances/42");
+
+    const toggleBtn = screen.getByRole("button", { name: /pause record orbit/i });
+    fireEvent.click(toggleBtn);
+    expect(screen.getByRole("button", { name: /resume record orbit/i })).toBeInTheDocument();
+  });
+
+  it("toggles dark mode class on documentElement and persists preference", () => {
+    document.documentElement.classList.remove("dark");
+    window.localStorage.removeItem("cares_theme");
+
+    render(<ThemeToggle />);
+
+    const toDarkBtn = screen.getByRole("button", { name: /switch to dark mode/i });
+    fireEvent.click(toDarkBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
+    expect(window.localStorage.getItem("cares_theme")).toBe("dark");
+
+    const toLightBtn = screen.getByRole("button", { name: /switch to light mode/i });
+    fireEvent.click(toLightBtn);
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+    expect(window.localStorage.getItem("cares_theme")).toBe("light");
   });
 });

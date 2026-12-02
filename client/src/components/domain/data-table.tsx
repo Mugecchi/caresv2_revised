@@ -98,7 +98,7 @@ export function DataTable<TData>({
               {Array.from({ length: Math.min(skeletonRows, 5) }).map((_, index) => (
                 <div
                   key={index}
-                  className="h-24 animate-pulse rounded-md border border-border-subtle bg-slate-200/70"
+                  className="h-24 animate-pulse rounded-md border border-border-subtle bg-muted"
                 />
               ))}
             </div>

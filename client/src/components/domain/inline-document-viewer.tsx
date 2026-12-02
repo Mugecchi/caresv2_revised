@@ -138,7 +138,7 @@ export function InlineDocumentViewer({
 
       <div
         className={cn(
-          "flex w-full items-center justify-center bg-slate-100/80",
+          "flex w-full items-center justify-center bg-muted/80",
           previewKind ? heightClassName : "py-12 px-6"
         )}
       >
@@ -147,7 +147,7 @@ export function InlineDocumentViewer({
             key={iframeSrc}
             src={iframeSrc}
             title={`Inline document preview: ${fileName}`}
-            className="h-full w-full border-0 bg-slate-100"
+            className="h-full w-full border-0 bg-muted"
           />
         ) : previewKind === "image" ? (
           <div className="flex h-full w-full items-center justify-center overflow-auto p-4">

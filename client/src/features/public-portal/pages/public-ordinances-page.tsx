@@ -12,6 +12,7 @@ import {
   X
 } from "lucide-react";
 import {
+  COMMON_DOCUMENT_TYPES,
   ORDINANCE_SORT_OPTIONS,
   PUBLIC_DEFAULT_PAGE_SIZE,
   type OrdinanceSortOption,
@@ -34,6 +35,7 @@ import { ErrorAlert } from "@/components/feedback/error-alert";
 import { OrdinanceDirectorySkeleton } from "@/components/feedback/loading-skeletons";
 import { PaginationBar } from "@/components/feedback/pagination-bar";
 import { OrdinanceCard } from "@/features/public-portal/components/ordinance-card";
+import { RecordsOrbitCube } from "@/features/public-portal/components/records-orbit-cube";
 import {
   usePublicFacets,
   usePublicOrdinances
@@ -127,9 +129,28 @@ export function PublicOrdinancesPage() {
   );
 
   const ordinancesQuery = usePublicOrdinances(queryParams);
+  const orbitRecordsQuery = usePublicOrdinances({
+    page: 1,
+    limit: 6,
+    sort: "newest"
+  });
   const facetsQuery = usePublicFacets();
 
   const facets = facetsQuery.data;
+  const quickDocTypes =
+    facets && facets.documentTypes.length > 0
+      ? facets.documentTypes
+      : COMMON_DOCUMENT_TYPES;
+  const totalPublishedCount =
+    orbitRecordsQuery.data?.pagination.total ?? ordinancesQuery.data?.pagination.total ?? null;
+  const yearRangeLabel = useMemo(() => {
+    const years = facets?.years ?? [];
+    if (years.length === 0) return null;
+    if (years.length === 1) return years[0] ?? null;
+    const newest = years[0];
+    const oldest = years[years.length - 1];
+    return oldest && newest && oldest !== newest ? `${oldest} to ${newest}` : newest ?? null;
+  }, [facets?.years]);
 
   function updateFilterParam(key: string, value: string) {
     setSearchParams((prev) => {
@@ -205,60 +226,145 @@ export function PublicOrdinancesPage() {
 
   return (
     <div className="space-y-6">
-      <section className="rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6 lg:p-7">
-        <div className="max-w-3xl">
-          <h1 className="text-[1.625rem] font-bold leading-tight tracking-tight text-foreground md:text-[2rem]">
-            Public Records Directory
-          </h1>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
-            Search active municipal records, review official metadata, and download verified documents.
-          </p>
-        </div>
+      <section className="relative overflow-hidden rounded-xl border border-border bg-card/95 p-5 shadow-sm sm:p-7 lg:p-8">
+        <div className="grid grid-cols-1 items-center gap-7 lg:grid-cols-12 lg:gap-8">
+          <div className="space-y-5 lg:col-span-7">
+            <div className="space-y-3">
+              <p className="inline-flex items-center gap-2 rounded-md border border-primary-subtle-border bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-sidebar-accent-foreground">
+                <Landmark className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                <span>City Government of Cauayan, Isabela</span>
+              </p>
 
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            updateFilterParam("search", searchInput);
-          }}
-          className="mt-5 flex flex-col gap-2.5 sm:flex-row"
-        >
-          <div className="relative flex-1">
-            <label htmlFor="public-ordinance-search" className="sr-only">
-              Search records by title, number, sponsor, or keyword
-            </label>
-            <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-              strokeWidth={1.75}
-              aria-hidden="true"
-            />
-            <Input
-              id="public-ordinance-search"
-              type="search"
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              placeholder="Search by title, docket number, sponsor, or keyword..."
-              className="min-h-[44px] pl-9 pr-10"
-            />
-            {searchInput.length > 0 ? (
-              <button
-                type="button"
-                aria-label="Clear search query"
-                onClick={() => {
-                  setSearchInput("");
-                  updateFilterParam("search", "");
-                }}
-                className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
-              >
-                <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              </button>
+              <h1 className="text-[1.75rem] font-bold leading-[1.15] tracking-tight text-foreground sm:text-[2.25rem] lg:text-[2.5rem]">
+                Cauayan City Public Records,{" "}
+                <span className="text-primary-active">Open to Every Citizen.</span>
+              </h1>
+
+              <p className="max-w-2xl text-sm leading-relaxed text-subtle-foreground sm:text-[0.96875rem]">
+                Find official ordinances, executive orders, office orders, resolutions, and
+                memorandums published through the Cauayan Archiving and Records System (CARES).
+              </p>
+            </div>
+
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                updateFilterParam("search", searchInput);
+              }}
+              className="flex flex-col gap-2.5 sm:flex-row"
+            >
+              <div className="relative flex-1">
+                <label htmlFor="public-ordinance-search" className="sr-only">
+                  Search records by title, number, sponsor, or keyword
+                </label>
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+                <Input
+                  id="public-ordinance-search"
+                  type="search"
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                  placeholder="Search by title, document number, sponsor, or keyword..."
+                  className="min-h-[44px] pl-9 pr-10"
+                />
+                {searchInput.length > 0 ? (
+                  <button
+                    type="button"
+                    aria-label="Clear search query"
+                    onClick={() => {
+                      setSearchInput("");
+                      updateFilterParam("search", "");
+                    }}
+                    className="absolute right-1.5 top-1/2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground cursor-pointer"
+                  >
+                    <X className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+
+              <Button type="submit" size="lg" className="min-h-[44px] shrink-0">
+                <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+                Search Records
+              </Button>
+            </form>
+
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-muted-foreground">Browse by document type</p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-pressed={documentType === ""}
+                  onClick={() => updateFilterParam("documentType", "")}
+                  className={cn(
+                    "min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    documentType === ""
+                      ? "border-primary-subtle-border bg-primary-subtle font-semibold text-sidebar-accent-foreground"
+                      : "border-border-subtle bg-card text-subtle-foreground hover:border-border hover:bg-accent hover:text-foreground"
+                  )}
+                >
+                  All Records
+                </button>
+                {quickDocTypes.map((typeOption) => {
+                  const isSelected = documentType === typeOption;
+                  return (
+                    <button
+                      key={typeOption}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() =>
+                        updateFilterParam("documentType", isSelected ? "" : typeOption)
+                      }
+                      className={cn(
+                        "min-h-[34px] rounded-md border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                        isSelected
+                          ? "border-primary-subtle-border bg-primary-subtle font-semibold text-sidebar-accent-foreground"
+                          : "border-border-subtle bg-card text-subtle-foreground hover:border-border hover:bg-accent hover:text-foreground"
+                      )}
+                    >
+                      {typeOption}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {totalPublishedCount !== null ? (
+              <dl className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-border-subtle pt-4 text-xs text-muted-foreground">
+                <div className="flex items-baseline gap-1.5">
+                  <dt>Published records:</dt>
+                  <dd className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                    {formatNumber(totalPublishedCount)}
+                  </dd>
+                </div>
+                <div className="flex items-baseline gap-1.5">
+                  <dt>Document types:</dt>
+                  <dd className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                    {formatNumber(quickDocTypes.length)}
+                  </dd>
+                </div>
+                {yearRangeLabel ? (
+                  <div className="flex items-baseline gap-1.5">
+                    <dt>Archive years:</dt>
+                    <dd className="font-mono text-sm font-semibold text-foreground tabular-nums">
+                      {yearRangeLabel}
+                    </dd>
+                  </div>
+                ) : null}
+              </dl>
             ) : null}
           </div>
 
-          <Button type="submit" size="lg" className="min-h-[44px] shrink-0">
-            <Search className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            Search
-          </Button>
-        </form>
+          <div className="lg:col-span-5">
+            <RecordsOrbitCube
+              records={orbitRecordsQuery.data?.data ?? []}
+              isLoading={orbitRecordsQuery.isLoading}
+              onSelectDocumentType={(nextType) => updateFilterParam("documentType", nextType)}
+            />
+          </div>
+        </div>
       </section>
 
       <section aria-label="Filter and sort records" className="space-y-3">

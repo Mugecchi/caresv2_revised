@@ -89,7 +89,7 @@ export function PdfPreviewModal({
           </div>
         </DialogHeader>
 
-        <div className="flex flex-1 items-center justify-center overflow-auto bg-slate-100">
+        <div className="flex flex-1 items-center justify-center overflow-auto bg-muted">
           {previewUrl && previewKind === "image" ? (
             <img
               src={previewUrl}
@@ -100,7 +100,7 @@ export function PdfPreviewModal({
             <iframe
               src={previewUrl}
               title={`Preview of ${fileName}`}
-              className="h-full w-full border-0 bg-slate-100"
+              className="h-full w-full border-0 bg-muted"
             />
           ) : (
             <div className="p-8 text-center">

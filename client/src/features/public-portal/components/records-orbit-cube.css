@@ -1,0 +1,69 @@
+.cares-cube-scene {
+  perspective: 960px;
+  perspective-origin: 50% 48%;
+}
+
+.cares-cube-stage {
+  --cube-size: 100px;
+  --cube-half: 50px;
+}
+
+@media (min-width: 640px) {
+  .cares-cube-stage {
+    --cube-size: 120px;
+    --cube-half: 60px;
+  }
+}
+
+.cares-cube {
+  position: relative;
+  width: var(--cube-size);
+  height: var(--cube-size);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.cares-cube__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: visible;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+.cares-cube__face--front {
+  transform: rotateY(0deg) translateZ(var(--cube-half));
+}
+
+.cares-cube__face--back {
+  transform: rotateY(180deg) translateZ(var(--cube-half));
+}
+
+.cares-cube__face--right {
+  transform: rotateY(90deg) translateZ(var(--cube-half));
+}
+
+.cares-cube__face--left {
+  transform: rotateY(-90deg) translateZ(var(--cube-half));
+}
+
+.cares-cube__face--top {
+  transform: rotateX(90deg) translateZ(var(--cube-half));
+}
+
+.cares-cube__face--bottom {
+  transform: rotateX(-90deg) translateZ(var(--cube-half));
+}
+
+.cares-orbit-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 9999px;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}

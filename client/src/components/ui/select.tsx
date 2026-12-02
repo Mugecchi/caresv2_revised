@@ -20,7 +20,7 @@ export const SelectTrigger = forwardRef<HTMLButtonElement, SelectTriggerProps>(
         ref={ref}
         className={cn(
           "inline-flex h-10 min-h-[44px] sm:min-h-[40px] w-full items-center justify-between gap-2 rounded-md border border-input bg-card px-3 py-2 text-sm text-foreground transition-colors duration-150 cursor-pointer",
-          "hover:border-slate-700",
+          "hover:border-foreground/50",
           "focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25",
           "disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-75",
           "data-[placeholder]:text-muted-foreground",
@@ -144,7 +144,7 @@ export const NativeSelect = forwardRef<HTMLSelectElement, NativeSelectProps>(
           ref={ref}
           className={cn(
             "flex h-10 min-h-[44px] sm:min-h-[40px] w-full appearance-none rounded-md border border-input bg-card py-2 pl-3 pr-9 text-sm text-foreground transition-colors duration-150 cursor-pointer",
-            "hover:border-slate-700",
+            "hover:border-foreground/50",
             "focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25",
             "disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:opacity-75",
             "aria-[invalid=true]:border-destructive aria-[invalid=true]:focus-visible:border-destructive aria-[invalid=true]:focus-visible:ring-destructive/25",

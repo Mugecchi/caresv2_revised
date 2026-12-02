@@ -23,6 +23,7 @@ import { formatFullName, getInitials, resolveApiAssetUrl } from "@/lib/formatter
 import { useAuthStore } from "@/stores/auth.store";
 import { BrandMark } from "@/components/domain/brand-mark";
 import { RoleBadge } from "@/components/domain/role-badge";
+import { ThemeToggle } from "@/components/domain/theme-toggle";
 import { UserAvatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -257,7 +258,7 @@ export function BackofficeLayout() {
   }
 
   return (
-    <div className="flex min-h-dvh bg-background text-foreground">
+    <div className="flex min-h-dvh bg-transparent text-foreground">
       <a
         href="#backoffice-main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3.5 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-md"
@@ -413,11 +414,13 @@ export function BackofficeLayout() {
           <div className="flex shrink-0 items-center gap-2 sm:gap-3">
             <Link
               to="/"
-              className="hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-subtle-foreground transition-colors hover:bg-accent hover:text-foreground sm:inline-flex"
+              className="hidden items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium text-subtle-foreground transition-colors hover:bg-accent hover:text-accent-foreground sm:inline-flex"
             >
               <ExternalLink className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
               <span>Public Portal</span>
             </Link>
+
+            <ThemeToggle />
 
             <DropdownMenu>
               <DropdownMenuTrigger

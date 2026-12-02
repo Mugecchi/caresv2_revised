@@ -15,7 +15,7 @@ export function NotFoundPage() {
     : "Return to Records Directory";
 
   return (
-    <div className="flex min-h-[70dvh] items-center justify-center bg-background px-4 py-12">
+    <div className="flex min-h-[70dvh] items-center justify-center bg-transparent px-4 py-12">
       <div className="w-full max-w-md">
         <EmptyState
           icon={FileQuestion}

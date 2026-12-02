@@ -4,6 +4,7 @@ import { LayoutDashboard, LogIn, Menu, ScrollText } from "lucide-react";
 import { apiClient, type RetryableRequestConfig } from "@/lib/api-client";
 import { useAuthStore } from "@/stores/auth.store";
 import { BrandMark } from "@/components/domain/brand-mark";
+import { ThemeToggle } from "@/components/domain/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button-variants";
 import {
@@ -56,7 +57,8 @@ export function PublicLayout() {
     location.pathname === "/" || location.pathname.startsWith("/ordinances");
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background text-foreground">
+    <div className="flex min-h-dvh flex-col bg-transparent text-foreground">
+
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-primary focus:px-3.5 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-md"
@@ -72,9 +74,9 @@ export function PublicLayout() {
           <Link
             to="/"
             className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            aria-label="CARES Public Legislative Portal Home"
+            aria-label="Cauayan City CARES Public Records Portal Home"
           >
-            <BrandMark subtitle="Public Legislative Portal" />
+            <BrandMark subtitle="Cauayan City Records Portal" />
           </Link>
 
           <nav
@@ -92,6 +94,8 @@ export function PublicLayout() {
             >
               Records Directory
             </NavLink>
+
+            <ThemeToggle />
 
             {isAuthenticated ? (
               <Link
@@ -112,17 +116,20 @@ export function PublicLayout() {
             )}
           </nav>
 
-          <Button
-            variant="outline"
-            size="md"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open navigation menu"
-            aria-expanded={mobileMenuOpen}
-            className="min-h-[44px] px-3 md:hidden"
-          >
-            <Menu className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>Menu</span>
-          </Button>
+          <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggle />
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              aria-expanded={mobileMenuOpen}
+              className="min-h-[44px] px-3"
+            >
+              <Menu className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+              <span>Menu</span>
+            </Button>
+          </div>
         </div>
       </header>
 

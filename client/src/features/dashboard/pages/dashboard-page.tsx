@@ -68,11 +68,11 @@ const RANGE_DESCRIPTIONS: Record<AnalyticsRange, string> = {
 };
 
 const CHART_SERIES_COLORS = [
-  "#FF7706",
-  "#EA580C",
-  "#0F766E",
-  "#334155",
-  "#64748B"
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)"
 ] as const;
 
 function DashboardLoadingSkeleton() {
@@ -258,37 +258,37 @@ export function DashboardPage() {
                       >
                         <defs>
                           <linearGradient id="caresVisitsFill" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#FF7706" stopOpacity={0.24} />
-                            <stop offset="95%" stopColor="#FF7706" stopOpacity={0.02} />
+                            <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.28} />
+                            <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0.02} />
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
                         <XAxis
                           dataKey="date"
-                          tick={{ fontSize: 12, fill: "#475569" }}
+                          tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                           tickLine={false}
-                          axisLine={{ stroke: "#CBD5E1" }}
+                          axisLine={{ stroke: "var(--border)" }}
                         />
                         <YAxis
                           allowDecimals={false}
-                          tick={{ fontSize: 12, fill: "#475569" }}
+                          tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                           tickLine={false}
-                          axisLine={{ stroke: "#CBD5E1" }}
+                          axisLine={{ stroke: "var(--border)" }}
                         />
                         <RechartsTooltip
                           contentStyle={{
-                            backgroundColor: "#FFFFFF",
-                            borderColor: "#CBD5E1",
+                            backgroundColor: "var(--popover)",
+                            borderColor: "var(--border)",
                             borderRadius: "8px",
                             fontSize: "12px",
-                            color: "#0F172A"
+                            color: "var(--popover-foreground)"
                           }}
                         />
                         <Area
                           type="monotone"
                           dataKey="visits"
                           name="Visits"
-                          stroke="#FF7706"
+                          stroke="var(--chart-1)"
                           strokeWidth={2}
                           fill="url(#caresVisitsFill)"
                         />
@@ -319,29 +319,29 @@ export function DashboardPage() {
                         layout="vertical"
                         margin={{ top: 4, right: 16, left: 8, bottom: 4 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" horizontal={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" horizontal={false} />
                         <XAxis
                           type="number"
                           allowDecimals={false}
-                          tick={{ fontSize: 12, fill: "#475569" }}
+                          tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                           tickLine={false}
-                          axisLine={{ stroke: "#CBD5E1" }}
+                          axisLine={{ stroke: "var(--border)" }}
                         />
                         <YAxis
                           type="category"
                           dataKey="label"
                           width={108}
-                          tick={{ fontSize: 12, fill: "#334155" }}
+                          tick={{ fontSize: 12, fill: "var(--subtle-foreground)" }}
                           tickLine={false}
-                          axisLine={{ stroke: "#CBD5E1" }}
+                          axisLine={{ stroke: "var(--border)" }}
                         />
                         <RechartsTooltip
                           contentStyle={{
-                            backgroundColor: "#FFFFFF",
-                            borderColor: "#CBD5E1",
+                            backgroundColor: "var(--popover)",
+                            borderColor: "var(--border)",
                             borderRadius: "8px",
                             fontSize: "12px",
-                            color: "#0F172A"
+                            color: "var(--popover-foreground)"
                           }}
                         />
                         <Bar dataKey="count" name="Records" radius={[0, 4, 4, 0]}>
@@ -382,26 +382,26 @@ export function DashboardPage() {
                         data={data.byDocumentType}
                         margin={{ top: 8, right: 12, left: -12, bottom: 8 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
                         <XAxis
                           dataKey="label"
-                          tick={{ fontSize: 12, fill: "#334155" }}
+                          tick={{ fontSize: 12, fill: "var(--subtle-foreground)" }}
                           tickLine={false}
-                          axisLine={{ stroke: "#CBD5E1" }}
+                          axisLine={{ stroke: "var(--border)" }}
                         />
                         <YAxis
                           allowDecimals={false}
-                          tick={{ fontSize: 12, fill: "#475569" }}
+                          tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                           tickLine={false}
-                          axisLine={{ stroke: "#CBD5E1" }}
+                          axisLine={{ stroke: "var(--border)" }}
                         />
                         <RechartsTooltip
                           contentStyle={{
-                            backgroundColor: "#FFFFFF",
-                            borderColor: "#CBD5E1",
+                            backgroundColor: "var(--popover)",
+                            borderColor: "var(--border)",
                             borderRadius: "8px",
                             fontSize: "12px",
-                            color: "#0F172A"
+                            color: "var(--popover-foreground)"
                           }}
                         />
                         <Bar dataKey="count" name="Records" radius={[4, 4, 0, 0]}>

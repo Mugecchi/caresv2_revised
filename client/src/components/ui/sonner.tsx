@@ -1,8 +1,12 @@
 import { Toaster as SonnerToaster, type ToasterProps } from "sonner";
+import { useThemeStore } from "@/stores/theme.store";
 
 export function Toaster(props: ToasterProps) {
+  const theme = useThemeStore((state) => state.theme);
+
   return (
     <SonnerToaster
+      theme={theme}
       position="bottom-right"
       closeButton
       duration={4500}
