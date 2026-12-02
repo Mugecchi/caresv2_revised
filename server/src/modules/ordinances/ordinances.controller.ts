@@ -53,7 +53,7 @@ export function createOrdinancesController(service: OrdinancesService) {
       res.status(HTTP_STATUS.CREATED).json({
         success: true,
         data: created,
-        message: "Ordinance created successfully."
+        message: "Record created successfully."
       });
     },
 
@@ -65,7 +65,7 @@ export function createOrdinancesController(service: OrdinancesService) {
       res.status(HTTP_STATUS.OK).json({
         success: true,
         data: updated,
-        message: "Ordinance updated successfully."
+        message: "Record updated successfully."
       });
     },
 
@@ -76,7 +76,7 @@ export function createOrdinancesController(service: OrdinancesService) {
       res.status(HTTP_STATUS.OK).json({
         success: true,
         data: result,
-        message: "Ordinance moved to Trash."
+        message: "Record moved to Trash."
       });
     },
 
@@ -87,7 +87,7 @@ export function createOrdinancesController(service: OrdinancesService) {
       res.status(HTTP_STATUS.OK).json({
         success: true,
         data: result,
-        message: "Ordinance restored successfully."
+        message: "Record restored successfully."
       });
     }
   };

@@ -20,7 +20,7 @@ export const idParamSchema = z.object({
 });
 
 export const ordinanceIdParamSchema = z.object({
-  ordinanceId: z.coerce.number().int().positive("Ordinance ID must be a positive integer.")
+  ordinanceId: z.coerce.number().int().positive("Record ID must be a positive integer.")
 });
 
 export const sponsorIdParamSchema = z.object({

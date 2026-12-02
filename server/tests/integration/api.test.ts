@@ -353,6 +353,78 @@ describe("CARES Full-Stack REST API Integration Tests (Real PostgreSQL Dev DB)",
     expect(detachedLog?.user_id).toBeNull();
   });
 
+  it("formats EO/OO document numbers and enforces uniqueness per document type except Memos", async () => {
+    const adminAgent = request.agent(app);
+    await adminAgent
+      .post("/api/v1/auth/login")
+      .send({ username: "admin", password: "Admin@123456" });
+
+    const uniqueSuffix = String(Date.now()).slice(-4);
+    const rawNum = `2099-${uniqueSuffix}`;
+
+    // 1. Executive Order auto-formats to "EO no. <number>"
+    const eo1 = await adminAgent
+      .post("/api/v1/ordinances")
+      .field("title", "Test Executive Order One")
+      .field("number", rawNum)
+      .field("documentType", "Executive Order")
+      .field("status", "Approved");
+    expect(eo1.status).toBe(201);
+    expect(eo1.body.data.number).toBe(`EO no. ${rawNum}`);
+    createdOrdinanceIds.push(eo1.body.data.id as number);
+
+    // 2. Duplicate Executive Order (same number with or without prefix) is rejected with 409
+    const eoDup = await adminAgent
+      .post("/api/v1/ordinances")
+      .field("title", "Duplicate Executive Order")
+      .field("number", `EO no. ${rawNum}`)
+      .field("documentType", "Executive Order")
+      .field("status", "Approved");
+    expect(eoDup.status).toBe(409);
+    expect(eoDup.body.errors?.number?.[0]).toContain(`EO no. ${rawNum}`);
+
+    // 3. Same core number under Office Order auto-formats to "OO no. <number>" and is ALLOWED
+    const oo1 = await adminAgent
+      .post("/api/v1/ordinances")
+      .field("title", "Test Office Order One")
+      .field("number", rawNum)
+      .field("documentType", "Office Order")
+      .field("status", "Approved");
+    expect(oo1.status).toBe(201);
+    expect(oo1.body.data.number).toBe(`OO no. ${rawNum}`);
+    createdOrdinanceIds.push(oo1.body.data.id as number);
+
+    // 4. Duplicate Office Order is rejected with 409
+    const ooDup = await adminAgent
+      .post("/api/v1/ordinances")
+      .field("title", "Duplicate Office Order")
+      .field("number", rawNum)
+      .field("documentType", "Office Order")
+      .field("status", "Approved");
+    expect(ooDup.status).toBe(409);
+
+    // 5. Memo allows just the year AND allows duplicate numbers
+    const memo1 = await adminAgent
+      .post("/api/v1/ordinances")
+      .field("title", "Test Memo First")
+      .field("number", "2099")
+      .field("documentType", "Memo")
+      .field("status", "Approved");
+    expect(memo1.status).toBe(201);
+    expect(memo1.body.data.number).toBe("2099");
+    createdOrdinanceIds.push(memo1.body.data.id as number);
+
+    const memo2 = await adminAgent
+      .post("/api/v1/ordinances")
+      .field("title", "Test Memo Second Same Year")
+      .field("number", "2099")
+      .field("documentType", "Memo")
+      .field("status", "Approved");
+    expect(memo2.status).toBe(201);
+    expect(memo2.body.data.number).toBe("2099");
+    createdOrdinanceIds.push(memo2.body.data.id as number);
+  });
+
   it("enforces strict rate limiting on login when rate limiting is enabled (429)", async () => {
     const rateLimitedApp = createApp({
       db,

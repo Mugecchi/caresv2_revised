@@ -155,7 +155,7 @@ export function SponsorsPage() {
             Legislative Sponsors
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Maintain councilors, committees, and offices authoring local ordinances and resolutions.
+            Maintain councilors, committees, and offices authoring local records.
           </p>
         </div>
 
@@ -215,7 +215,7 @@ export function SponsorsPage() {
               description={
                 debouncedSearch || activeFilter !== "all"
                   ? "No sponsors match your current filter."
-                  : "Add legislative sponsors so staff can select them when encoding ordinances."
+                  : "Add sponsors so staff can select them when encoding records."
               }
               action={
                 <Button type="button" variant="outline" onClick={openCreateDialog}>
@@ -313,7 +313,7 @@ export function SponsorsPage() {
           <DialogHeader>
             <DialogTitle>{editingSponsor ? "Edit Sponsor" : "Add Sponsor"}</DialogTitle>
             <DialogDescription>
-              Historical ordinances store sponsor names directly and are unaffected by status changes.
+              Historical records store sponsor names directly and are unaffected by status changes.
             </DialogDescription>
           </DialogHeader>
 
@@ -348,7 +348,7 @@ export function SponsorsPage() {
               <div>
                 <p className="text-sm font-medium text-foreground">Active Sponsor</p>
                 <p className="text-xs text-muted-foreground">
-                  Show in the sponsor selection list when encoding new ordinances.
+                  Show in the sponsor selection list when encoding new records.
                 </p>
               </div>
               <Switch
@@ -385,7 +385,7 @@ export function SponsorsPage() {
           if (!open) setDeleteTarget(null);
         }}
         title="Delete sponsor permanently?"
-        description={`"${deleteTarget?.sponsorName ?? "This sponsor"}" will be removed from the sponsor directory. Existing ordinances referencing this name will retain their sponsor text.`}
+        description={`"${deleteTarget?.sponsorName ?? "This sponsor"}" will be removed from the sponsor directory. Existing records referencing this name will retain their sponsor text.`}
         confirmLabel="Delete Permanently"
         pendingLabel="Deleting..."
         tone="destructive"

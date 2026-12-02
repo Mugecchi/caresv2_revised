@@ -10,6 +10,10 @@ import {
   COMMON_ORDINANCE_STATUSES,
   UPLOAD_LIMITS,
   createOrdinanceBodySchema,
+  formatDocumentNumber,
+  getDocumentNumberPrefix,
+  isMemoDocumentType,
+  stripKnownOrderPrefix,
   type CreateOrdinanceBody,
   type CreateOrdinanceInput,
   type DocumentationReportDto,
@@ -57,10 +61,11 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NativeSelect } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { fetchSponsors } from "@/features/sponsors/api/sponsors.api";
-import { getApiErrorMessage } from "@/lib/api-client";
+import { getApiErrorMessage, isApiClientError } from "@/lib/api-client";
 import {
   buildBackofficeOrdinanceFileUrl,
   buildBackofficeReportFileUrl,
@@ -245,21 +250,25 @@ export function OrdinanceEditorPage() {
 
   const saveMutation = useMutation({
     mutationFn: async (values: CreateOrdinanceBody) => {
+      const normalizedValues: CreateOrdinanceBody = {
+        ...values,
+        number: formatDocumentNumber(values.documentType, values.number) || values.number
+      };
       if (isEditMode && ordinanceId) {
         return updateOrdinanceRequest(
           ordinanceId,
           {
-            ...values,
+            ...normalizedValues,
             removeFile: removeExistingFile && !primaryFile ? true : undefined
           },
           primaryFile
         );
       }
-      return createOrdinanceRequest(values, primaryFile);
+      return createOrdinanceRequest(normalizedValues, primaryFile);
     },
     onSuccess: (saved) => {
       toast.success(
-        isEditMode ? "Ordinance updated successfully." : "Ordinance created successfully."
+        isEditMode ? "Record updated successfully." : "Record created successfully."
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.ordinances.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.publicOrdinances.all });
@@ -272,14 +281,17 @@ export function OrdinanceEditorPage() {
       }
     },
     onError: (err) => {
-      toast.error(getApiErrorMessage(err, "Failed to save ordinance."));
+      if (isApiClientError(err) && err.errors?.number?.[0]) {
+        form.setError("number", { type: "server", message: err.errors.number[0] });
+      }
+      toast.error(getApiErrorMessage(err, "Failed to save record."));
     }
   });
 
   const trashMutation = useMutation({
     mutationFn: () => softDeleteOrdinanceRequest(ordinanceId as number),
     onSuccess: () => {
-      toast.success("Ordinance moved to Trash.");
+      toast.success("Record moved to Trash.");
       setConfirmTrashOpen(false);
       void queryClient.invalidateQueries({ queryKey: queryKeys.ordinances.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.publicOrdinances.all });
@@ -291,7 +303,7 @@ export function OrdinanceEditorPage() {
   const restoreMutation = useMutation({
     mutationFn: () => restoreOrdinanceRequest(ordinanceId as number),
     onSuccess: () => {
-      toast.success("Ordinance restored to active directory.");
+      toast.success("Record restored to active directory.");
       void queryClient.invalidateQueries({ queryKey: queryKeys.ordinances.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.publicOrdinances.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
@@ -361,10 +373,10 @@ export function OrdinanceEditorPage() {
           className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Ordinances</span>
+          <span>Back to Records</span>
         </Link>
         <ErrorAlert
-          title="Unable to load ordinance record"
+          title="Unable to load record"
           message={getApiErrorMessage(detailQuery.error)}
           onRetry={() => void detailQuery.refetch()}
         />
@@ -374,6 +386,61 @@ export function OrdinanceEditorPage() {
 
   const record = detailQuery.data;
   const activeSponsors = activeSponsorsQuery.data?.data ?? [];
+  const watchedDocumentType = form.watch("documentType") ?? "";
+  const watchedStatus = form.watch("status") ?? "";
+  const documentTypeOptions: readonly string[] =
+    watchedDocumentType &&
+    !(COMMON_DOCUMENT_TYPES as readonly string[]).includes(watchedDocumentType)
+      ? [...COMMON_DOCUMENT_TYPES, watchedDocumentType]
+      : COMMON_DOCUMENT_TYPES;
+  const statusOptions: readonly string[] =
+    watchedStatus &&
+    !(COMMON_ORDINANCE_STATUSES as readonly string[]).includes(watchedStatus)
+      ? [...COMMON_ORDINANCE_STATUSES, watchedStatus]
+      : COMMON_ORDINANCE_STATUSES;
+
+  const activeDocNumberPrefix = getDocumentNumberPrefix(watchedDocumentType);
+  const isMemoSelected = isMemoDocumentType(watchedDocumentType);
+  const documentNumberPlaceholder = activeDocNumberPrefix
+    ? `e.g., ${activeDocNumberPrefix}2026-001`
+    : isMemoSelected
+      ? "e.g., 2026"
+      : "e.g., 2026-001";
+  const documentNumberHint = activeDocNumberPrefix
+    ? `Formatted as "${activeDocNumberPrefix}YYYY-NNN". Must be unique for ${watchedDocumentType}.`
+    : isMemoSelected
+      ? "May be just the year (e.g., 2026). Duplicate numbers are allowed for Memos."
+      : `Must be unique within ${watchedDocumentType || "this document type"}.`;
+
+  function handleDocumentTypeChange(nextDocType: string): void {
+    form.setValue("documentType", nextDocType, {
+      shouldDirty: true,
+      shouldValidate: true
+    });
+
+    const currentNumber = (form.getValues("number") ?? "").trim();
+    if (!currentNumber) {
+      form.clearErrors("number");
+      return;
+    }
+
+    const hadOrderPrefix = Boolean(getDocumentNumberPrefix(watchedDocumentType));
+    const nextPrefix = getDocumentNumberPrefix(nextDocType);
+
+    if (nextPrefix) {
+      const formatted = formatDocumentNumber(nextDocType, currentNumber);
+      if (formatted) {
+        form.setValue("number", formatted, { shouldDirty: true, shouldValidate: true });
+      }
+    } else if (hadOrderPrefix) {
+      const stripped = stripKnownOrderPrefix(currentNumber);
+      form.setValue("number", stripped, { shouldDirty: true, shouldValidate: true });
+    } else {
+      form.clearErrors("number");
+    }
+  }
+
+  const numberRegistration = form.register("number");
   const primaryFileSupportsOcr = Boolean(
     primaryFile && OCR_SCANNER_EXTENSIONS.has(getFileExtension(primaryFile.name))
   );
@@ -442,13 +509,13 @@ export function OrdinanceEditorPage() {
             className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-primary"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to Ordinances</span>
+            <span>Back to Records</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">
               {isEditMode
-                ? `Edit ${record?.number ?? `Ordinance #${ordinanceId}`}`
-                : "Create Legislative Record"}
+                ? `Edit ${record?.number ?? `Record #${ordinanceId}`}`
+                : "Create Record"}
             </h1>
             {record ? <StatusBadge status={record.status} /> : null}
             {record?.isDeleted ? (
@@ -509,30 +576,46 @@ export function OrdinanceEditorPage() {
                   <Label htmlFor="ord-number">Document Number *</Label>
                   <Input
                     id="ord-number"
-                    placeholder="e.g., 2026-171 or 2026-230"
+                    placeholder={documentNumberPlaceholder}
+                    aria-invalid={Boolean(form.formState.errors.number)}
                     className="font-mono"
-                    {...form.register("number")}
+                    {...numberRegistration}
+                    onBlur={(event) => {
+                      numberRegistration.onBlur(event);
+                      const raw = event.target.value.trim();
+                      if (!raw) return;
+                      const formatted = formatDocumentNumber(watchedDocumentType, raw);
+                      if (formatted && formatted !== event.target.value) {
+                        form.setValue("number", formatted, {
+                          shouldDirty: true,
+                          shouldValidate: true
+                        });
+                      }
+                    }}
                   />
                   {form.formState.errors.number ? (
                     <p className="text-xs text-destructive-text">
                       {form.formState.errors.number.message}
                     </p>
-                  ) : null}
+                  ) : (
+                    <p className="text-xs text-muted-foreground">{documentNumberHint}</p>
+                  )}
                 </div>
 
                 <div className="space-y-1.5">
                   <Label htmlFor="ord-type">Document Type *</Label>
-                  <Input
+                  <NativeSelect
                     id="ord-type"
-                    list="cares-doc-types"
-                    placeholder="Ordinance, Executive Order, Memo, Resolution..."
-                    {...form.register("documentType")}
-                  />
-                  <datalist id="cares-doc-types">
-                    {COMMON_DOCUMENT_TYPES.map((item) => (
-                      <option key={item} value={item} />
+                    value={watchedDocumentType}
+                    aria-invalid={Boolean(form.formState.errors.documentType)}
+                    onChange={(event) => handleDocumentTypeChange(event.target.value)}
+                  >
+                    {documentTypeOptions.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
                     ))}
-                  </datalist>
+                  </NativeSelect>
                   {form.formState.errors.documentType ? (
                     <p className="text-xs text-destructive-text">
                       {form.formState.errors.documentType.message}
@@ -559,17 +642,23 @@ export function OrdinanceEditorPage() {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="ord-status">Status *</Label>
-                  <Input
+                  <NativeSelect
                     id="ord-status"
-                    list="cares-statuses"
-                    placeholder="Approved, Enacted, Amended..."
-                    {...form.register("status")}
-                  />
-                  <datalist id="cares-statuses">
-                    {COMMON_ORDINANCE_STATUSES.map((item) => (
-                      <option key={item} value={item} />
+                    value={watchedStatus}
+                    aria-invalid={Boolean(form.formState.errors.status)}
+                    onChange={(event) =>
+                      form.setValue("status", event.target.value, {
+                        shouldDirty: true,
+                        shouldValidate: true
+                      })
+                    }
+                  >
+                    {statusOptions.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
                     ))}
-                  </datalist>
+                  </NativeSelect>
                   {form.formState.errors.status ? (
                     <p className="text-xs text-destructive-text">
                       {form.formState.errors.status.message}
@@ -615,7 +704,7 @@ export function OrdinanceEditorPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label htmlFor="ord-related">Related Ordinances / References</Label>
+                  <Label htmlFor="ord-related">Related Records / References</Label>
                   <Input
                     id="ord-related"
                     placeholder="Comma-separated numbers, e.g., RA 9262, Ord. No. 2022-005"
@@ -906,7 +995,7 @@ export function OrdinanceEditorPage() {
             <CardContent>
               {!isEditMode ? (
                 <p className="text-xs text-muted-foreground">
-                  Save this ordinance first to upload supporting documentation reports.
+                  Save this record first to upload supporting documentation reports.
                 </p>
               ) : (record?.documentationReports.length ?? 0) === 0 ? (
                 <EmptyState
@@ -1062,8 +1151,8 @@ export function OrdinanceEditorPage() {
       <ConfirmDialog
         open={confirmTrashOpen}
         onOpenChange={setConfirmTrashOpen}
-        title="Move ordinance to Trash?"
-        description="This ordinance will be hidden from the public portal immediately and can be restored from the Trash tab."
+        title="Move record to Trash?"
+        description="This record will be hidden from the public portal immediately and can be restored from the Trash tab."
         confirmLabel="Move to Trash"
         pendingLabel="Moving..."
         tone="destructive"
@@ -1077,7 +1166,7 @@ export function OrdinanceEditorPage() {
           if (!open) setDeleteReportTarget(null);
         }}
         title="Delete documentation report?"
-        description={`"${deleteReportTarget?.relatedDocuments ?? "This attachment"}" will be permanently removed from this ordinance.`}
+        description={`"${deleteReportTarget?.relatedDocuments ?? "This attachment"}" will be permanently removed from this record.`}
         confirmLabel="Delete Report"
         pendingLabel="Deleting..."
         tone="destructive"

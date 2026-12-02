@@ -86,28 +86,28 @@ export function OrdinancesListPage() {
   const deleteMutation = useMutation({
     mutationFn: (id: number) => softDeleteOrdinanceRequest(id),
     onSuccess: () => {
-      toast.success("Ordinance moved to Trash.");
+      toast.success("Record moved to Trash.");
       setDeleteTarget(null);
       void queryClient.invalidateQueries({ queryKey: queryKeys.ordinances.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.publicOrdinances.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
     },
     onError: (err) => {
-      toast.error(getApiErrorMessage(err, "Failed to move ordinance to Trash."));
+      toast.error(getApiErrorMessage(err, "Failed to move record to Trash."));
     }
   });
 
   const restoreMutation = useMutation({
     mutationFn: (id: number) => restoreOrdinanceRequest(id),
     onSuccess: () => {
-      toast.success("Ordinance restored to active directory.");
+      toast.success("Record restored to active directory.");
       setRestoreTarget(null);
       void queryClient.invalidateQueries({ queryKey: queryKeys.ordinances.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.publicOrdinances.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.analytics.all });
     },
     onError: (err) => {
-      toast.error(getApiErrorMessage(err, "Failed to restore ordinance."));
+      toast.error(getApiErrorMessage(err, "Failed to restore record."));
     }
   });
 
@@ -128,10 +128,10 @@ export function OrdinancesListPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            Ordinances & Resolutions
+            Records
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage published legislative records, attached documentation reports, and soft-deleted items.
+            Manage published records, attached documentation reports, and soft-deleted items.
           </p>
         </div>
 
@@ -140,7 +140,7 @@ export function OrdinancesListPage() {
           className={cn(buttonVariants({ variant: "default", size: "md" }), "shrink-0")}
         >
           <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-          <span>New Ordinance</span>
+          <span>New Record</span>
         </Link>
       </div>
 
@@ -182,7 +182,7 @@ export function OrdinancesListPage() {
                     setPage(1);
                   }}
                   placeholder="Search number, title, sponsor..."
-                  aria-label="Search ordinances"
+                  aria-label="Search records"
                   className="w-full pl-9"
                 />
               </div>
@@ -222,7 +222,7 @@ export function OrdinancesListPage() {
               </NativeSelect>
 
               <NativeSelect
-                aria-label="Sort ordinances"
+                aria-label="Sort records"
                 value={sort}
                 onChange={(e) => {
                   setSort(e.target.value as OrdinanceSort);
@@ -241,7 +241,7 @@ export function OrdinancesListPage() {
 
           {ordinancesQuery.isError ? (
             <ErrorAlert
-              title="Unable to load ordinances"
+              title="Unable to load records"
               message={getApiErrorMessage(ordinancesQuery.error)}
               onRetry={() => void ordinancesQuery.refetch()}
             />
@@ -254,15 +254,15 @@ export function OrdinancesListPage() {
                 tab === "true"
                   ? "Trash is empty"
                   : hasFilters
-                    ? "No ordinances match your filters"
-                    : "No ordinances recorded yet"
+                    ? "No records match your filters"
+                    : "No records added yet"
               }
               description={
                 tab === "true"
-                  ? "Soft-deleted legislative records appear here and can be restored anytime."
+                  ? "Soft-deleted records appear here and can be restored anytime."
                   : hasFilters
                     ? "Try broadening your search terms or clearing active filters."
-                    : "Create your first ordinance record to publish it to the citizen portal."
+                    : "Create your first record to publish it to the citizen portal."
               }
               action={
                 hasFilters ? (
@@ -275,7 +275,7 @@ export function OrdinancesListPage() {
                     className={cn(buttonVariants({ variant: "default" }))}
                   >
                     <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                    <span>Create Ordinance</span>
+                    <span>Create Record</span>
                   </Link>
                 ) : undefined
               }
@@ -402,7 +402,7 @@ export function OrdinancesListPage() {
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}
-        title="Move ordinance to Trash?"
+        title="Move record to Trash?"
         description={`"${deleteTarget?.number ?? deleteTarget?.title ?? "This record"}" will be hidden from the public citizen portal immediately. All audit logs and attached documentation reports are preserved and the record can be restored later.`}
         confirmLabel="Move to Trash"
         pendingLabel="Moving..."
@@ -418,9 +418,9 @@ export function OrdinancesListPage() {
         onOpenChange={(open) => {
           if (!open) setRestoreTarget(null);
         }}
-        title="Restore ordinance?"
+        title="Restore record?"
         description={`"${restoreTarget?.number ?? restoreTarget?.title ?? "This record"}" will become visible again in the public citizen portal.`}
-        confirmLabel="Restore Ordinance"
+        confirmLabel="Restore Record"
         pendingLabel="Restoring..."
         tone="primary"
         isPending={restoreMutation.isPending}

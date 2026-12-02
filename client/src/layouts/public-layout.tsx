@@ -90,7 +90,7 @@ export function PublicLayout() {
                   : "border-transparent text-subtle-foreground hover:text-foreground"
               )}
             >
-              Ordinances Directory
+              Records Directory
             </NavLink>
 
             {isAuthenticated ? (
@@ -144,7 +144,7 @@ export function PublicLayout() {
               )}
             >
               <ScrollText className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              <span>Ordinances Directory</span>
+              <span>Records Directory</span>
             </Link>
 
             {isAuthenticated ? (
@@ -183,7 +183,7 @@ export function PublicLayout() {
               CARES Legislative Records Portal
             </p>
             <p className="max-w-xl text-xs text-muted-foreground leading-relaxed">
-              Official public repository of active ordinances, resolutions, and supporting documentation.
+              Official public repository of active records and supporting documentation.
             </p>
           </div>
 
@@ -192,7 +192,7 @@ export function PublicLayout() {
               to="/"
               className="text-subtle-foreground underline-offset-4 transition-colors hover:text-primary hover:underline"
             >
-              Ordinances Directory
+              Records Directory
             </Link>
             <Link
               to={isAuthenticated ? "/admin/dashboard" : "/login"}

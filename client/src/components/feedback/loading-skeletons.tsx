@@ -39,7 +39,7 @@ export function OrdinanceCardGridSkeleton({ count = 6 }: { count?: number }) {
       aria-busy="true"
       className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
     >
-      <span className="sr-only">Loading ordinances directory</span>
+      <span className="sr-only">Loading records directory</span>
       {Array.from({ length: count }).map((_, index) => (
         <OrdinanceCardSkeleton key={index} />
       ))}
@@ -50,7 +50,7 @@ export function OrdinanceCardGridSkeleton({ count = 6 }: { count?: number }) {
 export function OrdinanceDetailSkeleton() {
   return (
     <div aria-live="polite" aria-busy="true" className="space-y-6">
-      <span className="sr-only">Loading ordinance details</span>
+      <span className="sr-only">Loading record details</span>
       <Skeleton className="h-4 w-56" />
       <div className="space-y-3">
         <div className="flex flex-wrap gap-2">

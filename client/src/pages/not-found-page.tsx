@@ -12,7 +12,7 @@ export function NotFoundPage() {
   const destination = isAdminPath ? "/admin/dashboard" : "/";
   const buttonLabel = isAdminPath
     ? "Return to Dashboard"
-    : "Return to Ordinances Directory";
+    : "Return to Records Directory";
 
   return (
     <div className="flex min-h-[70dvh] items-center justify-center bg-background px-4 py-12">

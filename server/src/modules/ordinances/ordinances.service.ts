@@ -1,5 +1,9 @@
 import {
   AUDIT_ACTION_PREFIXES,
+  formatDocumentNumber,
+  getDocumentNumberDuplicateKeys,
+  getDocumentNumberPrefix,
+  isMemoDocumentType,
   type BackofficeOrdinancesQuery,
   type CreateOrdinanceBody,
   type OrdinanceDeleteResult,
@@ -8,8 +12,13 @@ import {
   type PaginationMeta,
   type UpdateOrdinanceBody
 } from "@repo/shared";
-import type { DbClient, Prisma } from "../../core/database/index.js";
-import { NotFoundError } from "../../core/errors/app-error.js";
+import {
+  findDuplicateActiveDocumentNumber,
+  type DbClient,
+  type DbTransactionClient,
+  type Prisma
+} from "../../core/database/index.js";
+import { BadRequestError, ConflictError, NotFoundError } from "../../core/errors/app-error.js";
 import { writeAuditLog } from "../../core/utils/audit-writer.js";
 import {
   resolveStoredFilePath,
@@ -82,7 +91,7 @@ export class OrdinancesService {
     });
 
     if (!record) {
-      throw new NotFoundError("Ordinance not found.");
+      throw new NotFoundError("Record not found.");
     }
 
     const related = await resolveRelatedOrdinances(
@@ -104,7 +113,7 @@ export class OrdinancesService {
     });
 
     if (!record) {
-      throw new NotFoundError("Ordinance not found.");
+      throw new NotFoundError("Record not found.");
     }
 
     const file = await resolveStoredFilePath(this.uploadsDir, record.file_path);
@@ -117,11 +126,62 @@ export class OrdinancesService {
     };
   }
 
+  private normalizeAndValidateDocumentNumber(
+    documentType: string | null | undefined,
+    rawNumber: string
+  ): string {
+    const formatted = formatDocumentNumber(documentType, rawNumber);
+    const prefix = getDocumentNumberPrefix(documentType);
+    if (!formatted) {
+      const message = prefix
+        ? `Include the document number after "${prefix.trim()}".`
+        : "Document number is required.";
+      throw new BadRequestError(message, { number: [message] });
+    }
+    if (formatted.length > 50) {
+      const message = "Document number must not exceed 50 characters.";
+      throw new BadRequestError(message, { number: [message] });
+    }
+    return formatted;
+  }
+
+  private async assertUniqueDocumentNumber(
+    db: Pick<DbTransactionClient, "$queryRaw">,
+    documentType: string | null | undefined,
+    normalizedNumber: string | null | undefined,
+    excludeId?: number
+  ): Promise<void> {
+    if (!documentType || !normalizedNumber || isMemoDocumentType(documentType)) {
+      return;
+    }
+
+    const candidateKeys = getDocumentNumberDuplicateKeys(documentType, normalizedNumber);
+    if (candidateKeys.length === 0) {
+      return;
+    }
+
+    const duplicate = await findDuplicateActiveDocumentNumber(
+      db,
+      documentType,
+      candidateKeys,
+      excludeId
+    );
+    if (duplicate) {
+      const message = `Document number "${normalizedNumber}" already exists for ${documentType}.`;
+      throw new ConflictError(message, { number: [message] });
+    }
+  }
+
   async create(
     actorId: number,
     input: CreateOrdinanceBody,
     file?: Express.Multer.File
   ): Promise<OrdinanceDetail> {
+    const formattedNumber = this.normalizeAndValidateDocumentNumber(
+      input.documentType,
+      input.number
+    );
+
     let savedPath: string | null = null;
     if (file) {
       savedPath = await saveUploadedFile(this.uploadsDir, file, "ordinance");
@@ -129,10 +189,12 @@ export class OrdinancesService {
 
     try {
       const created = await this.db.$transaction(async (tx) => {
+        await this.assertUniqueDocumentNumber(tx, input.documentType, formattedNumber);
+
         const record = await tx.ordinances.create({
           data: {
             title: input.title,
-            number: input.number,
+            number: formattedNumber,
             document_type: input.documentType,
             status: input.status,
             date_issued: input.dateIssued ?? null,
@@ -182,12 +244,28 @@ export class OrdinancesService {
   ): Promise<OrdinanceDetail> {
     const existing = await this.db.ordinances.findUnique({
       where: { id },
-      select: { id: true, number: true, file_path: true }
+      select: {
+        id: true,
+        number: true,
+        document_type: true,
+        file_path: true,
+        is_deleted: true
+      }
     });
 
     if (!existing) {
-      throw new NotFoundError("Ordinance not found.");
+      throw new NotFoundError("Record not found.");
     }
+
+    const effectiveDocumentType = input.documentType ?? existing.document_type;
+    const rawNumber = input.number ?? existing.number;
+    const shouldReformatNumber =
+      input.number !== undefined ||
+      (input.documentType !== undefined && Boolean(rawNumber));
+    const formattedNumber =
+      shouldReformatNumber && rawNumber !== null && rawNumber !== undefined
+        ? this.normalizeAndValidateDocumentNumber(effectiveDocumentType, rawNumber)
+        : undefined;
 
     let newSavedPath: string | null = null;
     if (file) {
@@ -203,11 +281,20 @@ export class OrdinancesService {
 
     try {
       const updated = await this.db.$transaction(async (tx) => {
+        if (!existing.is_deleted && (input.number !== undefined || input.documentType !== undefined)) {
+          await this.assertUniqueDocumentNumber(
+            tx,
+            effectiveDocumentType,
+            formattedNumber ?? existing.number,
+            id
+          );
+        }
+
         const record = await tx.ordinances.update({
           where: { id },
           data: {
             ...(input.title !== undefined ? { title: input.title } : {}),
-            ...(input.number !== undefined ? { number: input.number } : {}),
+            ...(formattedNumber !== undefined ? { number: formattedNumber } : {}),
             ...(input.documentType !== undefined
               ? { document_type: input.documentType }
               : {}),
@@ -268,7 +355,7 @@ export class OrdinancesService {
     });
 
     if (!existing) {
-      throw new NotFoundError("Ordinance not found.");
+      throw new NotFoundError("Record not found.");
     }
 
     const updated = await this.db.$transaction(async (tx) => {
@@ -293,14 +380,19 @@ export class OrdinancesService {
   async restore(actorId: number, id: number): Promise<OrdinanceDeleteResult> {
     const existing = await this.db.ordinances.findUnique({
       where: { id },
-      select: { id: true, number: true, is_deleted: true }
+      select: { id: true, number: true, document_type: true, is_deleted: true }
     });
 
     if (!existing) {
-      throw new NotFoundError("Ordinance not found.");
+      throw new NotFoundError("Record not found.");
     }
 
     const updated = await this.db.$transaction(async (tx) => {
+      if (existing.is_deleted && existing.number && existing.document_type) {
+        const normalized = formatDocumentNumber(existing.document_type, existing.number) || existing.number;
+        await this.assertUniqueDocumentNumber(tx, existing.document_type, normalized, id);
+      }
+
       const record = await tx.ordinances.update({
         where: { id },
         data: { is_deleted: false },

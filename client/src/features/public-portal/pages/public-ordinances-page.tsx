@@ -192,7 +192,7 @@ export function PublicOrdinancesPage() {
   const errorMessage = ordinancesQuery.isError
     ? isApiClientError(ordinancesQuery.error)
       ? ordinancesQuery.error.message
-      : "Unable to load public ordinances right now. Please try again."
+      : "Unable to load public records right now. Please try again."
     : null;
 
   function handleDownloadRefresh() {
@@ -208,10 +208,10 @@ export function PublicOrdinancesPage() {
       <section className="rounded-lg border border-border bg-card p-5 shadow-xs sm:p-6 lg:p-7">
         <div className="max-w-3xl">
           <h1 className="text-[1.625rem] font-bold leading-tight tracking-tight text-foreground md:text-[2rem]">
-            Public Ordinances &amp; Resolutions Directory
+            Public Records Directory
           </h1>
           <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
-            Search active local legislative enactments, review official metadata, and download verified documents.
+            Search active municipal records, review official metadata, and download verified documents.
           </p>
         </div>
 
@@ -224,7 +224,7 @@ export function PublicOrdinancesPage() {
         >
           <div className="relative flex-1">
             <label htmlFor="public-ordinance-search" className="sr-only">
-              Search ordinances by title, number, sponsor, or keyword
+              Search records by title, number, sponsor, or keyword
             </label>
             <Search
               className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
@@ -261,7 +261,7 @@ export function PublicOrdinancesPage() {
         </form>
       </section>
 
-      <section aria-label="Filter and sort ordinances" className="space-y-3">
+      <section aria-label="Filter and sort records" className="space-y-3">
         <div className="flex items-center justify-between gap-2 md:hidden">
           <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
             <SheetTrigger
@@ -280,7 +280,7 @@ export function PublicOrdinancesPage() {
             </SheetTrigger>
             <SheetContent side="right" className="w-[340px] max-w-[92vw]">
               <SheetHeader>
-                <SheetTitle>Filter Ordinances</SheetTitle>
+                <SheetTitle>Filter Records</SheetTitle>
                 <SheetDescription>
                   Narrow public records by status, document type, sponsor, or year.
                 </SheetDescription>
@@ -381,7 +381,7 @@ export function PublicOrdinancesPage() {
 
           <div className="w-[48%]">
             <label htmlFor="mobile-sort-select" className="sr-only">
-              Sort ordinances
+              Sort records
             </label>
             <NativeSelect
               id="mobile-sort-select"
@@ -591,7 +591,7 @@ export function PublicOrdinancesPage() {
 
       {ordinancesQuery.isError && errorMessage ? (
         <ErrorAlert
-          title="Unable to load public ordinances"
+          title="Unable to load public records"
           message={errorMessage}
           onRetry={() => void ordinancesQuery.refetch()}
           isRetrying={ordinancesQuery.isRefetching}
@@ -602,8 +602,8 @@ export function PublicOrdinancesPage() {
         hasAnyFilter ? (
           <EmptyState
             icon={FileSearch}
-            title="No ordinances match your filters"
-            description="No active ordinances matched your current search or filter criteria. Adjust or clear your filters to browse all published records."
+            title="No records match your filters"
+            description="No active records matched your current search or filter criteria. Adjust or clear your filters to browse all published records."
             action={
               <Button type="button" onClick={handleResetFilters}>
                 <RotateCcw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -614,8 +614,8 @@ export function PublicOrdinancesPage() {
         ) : (
           <EmptyState
             icon={Landmark}
-            title="No published ordinances available"
-            description="Published legislative records will appear here once added by municipal staff."
+            title="No published records available"
+            description="Published records will appear here once added by municipal staff."
           />
         )
       ) : (

@@ -4,6 +4,10 @@ import path from "node:path";
 import bcrypt from "bcryptjs";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  createOrdinanceBodySchema,
+  formatDocumentNumber,
+  getDocumentNumberDuplicateKeys,
+  isMemoDocumentType,
   normalizeUserRole,
   passwordPolicySchema,
   updateOrdinanceBodySchema,
@@ -160,6 +164,34 @@ describe("Core Security & Production-Compatibility Unit Tests", () => {
 
       expect(passwordPolicySchema.safeParse("short1").success).toBe(false);
       expect(passwordPolicySchema.safeParse("ValidPass123").success).toBe(true);
+    });
+
+    it("formats Executive Order and Office Order numbers canonically and exempts Memos", () => {
+      expect(formatDocumentNumber("Executive Order", "2026-001")).toBe("EO no. 2026-001");
+      expect(formatDocumentNumber("Executive Order", "EO 2026-001")).toBe("EO no. 2026-001");
+      expect(formatDocumentNumber("Executive Order", "Executive Order No. 2026-001")).toBe(
+        "EO no. 2026-001"
+      );
+      expect(formatDocumentNumber("Office Order", "2026-001")).toBe("OO no. 2026-001");
+      expect(formatDocumentNumber("Office Order", "OO No. 2026-001")).toBe("OO no. 2026-001");
+      expect(formatDocumentNumber("Memo", "2026")).toBe("2026");
+      expect(formatDocumentNumber("Ordinance", "2026-001")).toBe("2026-001");
+
+      expect(isMemoDocumentType("Memo")).toBe(true);
+      expect(isMemoDocumentType("Memorandum")).toBe(true);
+      expect(isMemoDocumentType("Executive Order")).toBe(false);
+
+      expect(getDocumentNumberDuplicateKeys("Executive Order", "2026-001")).toEqual(
+        expect.arrayContaining(["eo no. 2026-001", "2026-001", "eo 2026-001"])
+      );
+
+      const prefixOnly = createOrdinanceBodySchema.safeParse({
+        title: "Prefix Only EO",
+        number: "EO no.",
+        documentType: "Executive Order",
+        status: "Approved"
+      });
+      expect(prefixOnly.success).toBe(false);
     });
   });
 });

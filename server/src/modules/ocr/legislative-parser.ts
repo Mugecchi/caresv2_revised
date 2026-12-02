@@ -1,4 +1,8 @@
-import type { OcrExtractedFields } from "@repo/shared";
+import {
+  formatDocumentNumber,
+  isMemoDocumentType,
+  type OcrExtractedFields
+} from "@repo/shared";
 
 const MONTH_MAP: Readonly<Record<string, string>> = {
   jan: "01",
@@ -171,7 +175,10 @@ function extractDocumentNumber(
       firstPage
     );
   if (noWithSeries?.[1] && noWithSeries[2]) {
-    return `${noWithSeries[2]}-${noWithSeries[1]}`;
+    const seq = /^\d+$/.test(noWithSeries[1])
+      ? noWithSeries[1].padStart(3, "0")
+      : noWithSeries[1];
+    return `${noWithSeries[2]}-${seq}`;
   }
 
   // 3. Standalone "Office Order No. 171" / "Memo No. 2026-04"
@@ -479,13 +486,24 @@ export function parseLegislativeDocument(
   const knownSponsors = options.knownSponsors ?? [];
 
   const documentType = detectDocumentType(firstPage, options.fileName);
-  const number = extractDocumentNumber(firstPage, documentType, options.fileName);
+  const rawNumber = extractDocumentNumber(firstPage, documentType, options.fileName);
   const title = extractTitle(firstPage, documentType);
   const sponsor = extractSponsor(firstPage, knownSponsors);
   const dateIssued = extractDateIssued(rawText, firstPage);
   const dateEffectivity = extractDateEffectivity(rawText, dateIssued);
   const status = extractStatus(rawText, documentType);
-  const relatedOrdinances = extractRelatedOrdinances(rawText, number);
+
+  let number: string | null = rawNumber
+    ? formatDocumentNumber(documentType, rawNumber) || null
+    : null;
+  if (!number && isMemoDocumentType(documentType) && dateIssued) {
+    const yearMatch = /\b((?:19|20)\d{2})\b/.exec(dateIssued);
+    if (yearMatch?.[1]) {
+      number = yearMatch[1];
+    }
+  }
+
+  const relatedOrdinances = extractRelatedOrdinances(rawText, rawNumber ?? number);
   const details = extractDetails(firstPage);
 
   return {

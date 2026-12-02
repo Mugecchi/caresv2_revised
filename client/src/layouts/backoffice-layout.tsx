@@ -60,7 +60,7 @@ const BACKOFFICE_NAV_GROUPS: readonly NavGroupConfig[] = [
     heading: "Workspace",
     items: [
       { label: "Dashboard", to: "/admin/dashboard", icon: LayoutDashboard },
-      { label: "Ordinances", to: "/admin/ordinances", icon: FileText },
+      { label: "Records", to: "/admin/ordinances", icon: FileText },
       { label: "Sponsors", to: "/admin/sponsors", icon: UsersRound },
       { label: "Audit Trail", to: "/admin/audit-logs", icon: ClipboardList }
     ]
@@ -98,12 +98,12 @@ function resolveBreadcrumbs(pathname: string): BreadcrumbSegment[] {
 
   if (pathname.startsWith("/admin/ordinances")) {
     if (pathname === "/admin/ordinances") {
-      segments.push({ label: "Ordinances" });
+      segments.push({ label: "Records" });
       return segments;
     }
-    segments.push({ label: "Ordinances", to: "/admin/ordinances" });
+    segments.push({ label: "Records", to: "/admin/ordinances" });
     if (pathname === "/admin/ordinances/new") {
-      segments.push({ label: "New Ordinance" });
+      segments.push({ label: "New Record" });
       return segments;
     }
     const parts = pathname.split("/").filter(Boolean);

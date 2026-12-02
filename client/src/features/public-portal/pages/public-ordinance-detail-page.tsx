@@ -74,12 +74,12 @@ export function PublicOrdinanceDetailPage() {
       <div className="mx-auto max-w-2xl py-8">
         <EmptyState
           icon={FileX2}
-          title="Ordinance not found"
-          description="The requested ordinance identifier is invalid or no longer publicly available."
+          title="Record not found"
+          description="The requested record identifier is invalid or no longer publicly available."
           action={
             <Button render={<Link to="/" />}>
               <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-              Back to Ordinances Directory
+              Back to Records Directory
             </Button>
           }
         />
@@ -104,12 +104,12 @@ export function PublicOrdinanceDetailPage() {
         <div className="mx-auto max-w-2xl py-8">
           <EmptyState
             icon={FileX2}
-            title="Ordinance not found"
-            description="This legislative record does not exist or is no longer publicly available."
+            title="Record not found"
+            description="This record does not exist or is no longer publicly available."
             action={
               <Button render={<Link to="/" />}>
                 <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-                Back to Ordinances Directory
+                Back to Records Directory
               </Button>
             }
           />
@@ -119,16 +119,16 @@ export function PublicOrdinanceDetailPage() {
 
     const message = isApiClientError(detailQuery.error)
       ? detailQuery.error.message
-      : "Unable to load this ordinance record right now. Please try again.";
+      : "Unable to load this record right now. Please try again.";
 
     return (
       <div className="mx-auto max-w-4xl space-y-4">
         <Button variant="ghost" size="sm" render={<Link to="/" />}>
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-          Back to Ordinances Directory
+          Back to Records Directory
         </Button>
         <ErrorAlert
-          title="Unable to load ordinance details"
+          title="Unable to load record details"
           message={message}
           onRetry={() => void detailQuery.refetch()}
           isRetrying={detailQuery.isRefetching}
@@ -149,7 +149,7 @@ export function PublicOrdinanceDetailPage() {
   const titleLabel =
     record.title && record.title.trim().length > 0
       ? record.title.trim()
-      : "Untitled Ordinance";
+      : "Untitled Record";
   const sponsorLabel =
     record.sponsor && record.sponsor.trim().length > 0
       ? record.sponsor.trim()
@@ -310,7 +310,7 @@ export function PublicOrdinanceDetailPage() {
           className="inline-flex items-center gap-1 font-medium text-muted-foreground transition-colors hover:text-primary"
         >
           <ArrowLeft className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
-          Ordinances Directory
+          Records Directory
         </Link>
         <ChevronRight
           className="h-3.5 w-3.5 text-muted-foreground"
@@ -365,7 +365,7 @@ export function PublicOrdinanceDetailPage() {
                 </div>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  No summary or legislative details recorded for this ordinance.
+                  No summary or details recorded for this record.
                 </p>
               )}
             </CardContent>
@@ -377,10 +377,10 @@ export function PublicOrdinanceDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Link2 className="h-4 w-4 text-primary" strokeWidth={1.75} aria-hidden="true" />
-                  Related Ordinances
+                  Related Records
                 </CardTitle>
                 <CardDescription>
-                  Cross-referenced legislative measures linked to this record.
+                  Cross-referenced records linked to this document.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -428,7 +428,7 @@ export function PublicOrdinanceDetailPage() {
             <CardContent>
               {record.documentationReports.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No supporting documentation reports are attached to this ordinance.
+                  No supporting documentation reports are attached to this record.
                 </p>
               ) : (
                 <ul className="divide-y divide-border-subtle">

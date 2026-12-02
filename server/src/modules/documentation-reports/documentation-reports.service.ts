@@ -27,7 +27,7 @@ export class DocumentationReportsService {
       select: { id: true }
     });
     if (!parent) {
-      throw new NotFoundError("Ordinance not found.");
+      throw new NotFoundError("Record not found.");
     }
 
     const rows = await this.db.documentation_reports.findMany({
@@ -53,7 +53,7 @@ export class DocumentationReportsService {
       select: { id: true, number: true }
     });
     if (!parent) {
-      throw new NotFoundError("Ordinance not found.");
+      throw new NotFoundError("Record not found.");
     }
 
     const savedPath = await saveUploadedFile(this.uploadsDir, file, "report");

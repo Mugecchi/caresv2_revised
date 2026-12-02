@@ -2,6 +2,7 @@ export {
   ACTIVE_LOG_WHERE,
   ACTIVE_ORDINANCE_WHERE,
   USER_PUBLIC_SELECT,
+  findDuplicateActiveDocumentNumber,
   incrementOrdinanceDownloadCount,
   type DbClient,
   type DbDocumentationReportsDelegate,

@@ -1,8 +1,8 @@
 export const AUDIT_ACTION_PREFIXES = {
-  ORDINANCE_CREATED: "Created ordinance",
-  ORDINANCE_UPDATED: "Updated ordinance",
-  ORDINANCE_SOFT_DELETED: "Soft-deleted ordinance",
-  ORDINANCE_RESTORED: "Restored ordinance",
+  ORDINANCE_CREATED: "Created record",
+  ORDINANCE_UPDATED: "Updated record",
+  ORDINANCE_SOFT_DELETED: "Soft-deleted record",
+  ORDINANCE_RESTORED: "Restored record",
   REPORT_UPLOADED: "Uploaded documentation report",
   REPORT_UPDATED: "Updated documentation report",
   REPORT_DELETED: "Deleted documentation report",
@@ -19,9 +19,9 @@ export const AUDIT_CSV_HEADERS = [
   "Timestamp",
   "Actor Username",
   "Actor Name",
-  "Ordinance ID",
-  "Ordinance Number",
-  "Ordinance Title",
+  "Record ID",
+  "Record Number",
+  "Record Title",
   "Action",
   "Archived At"
 ] as const;

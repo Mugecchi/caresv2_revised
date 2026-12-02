@@ -4,7 +4,9 @@ import {
   DEFAULT_PAGE_SIZE,
   MAX_PAGE_SIZE,
   ORDINANCE_DELETED_FILTERS,
-  ORDINANCE_SORT_OPTIONS
+  ORDINANCE_SORT_OPTIONS,
+  formatDocumentNumber,
+  getDocumentNumberPrefix
 } from "../constants/index.js";
 import { documentationReportDtoSchema } from "./documentation-report.schema.js";
 import {
@@ -81,8 +83,8 @@ export const createOrdinanceBodySchema = z
     number: z
       .string()
       .trim()
-      .min(1, "Ordinance number is required.")
-      .max(50, "Ordinance number must not exceed 50 characters."),
+      .min(1, "Document number is required.")
+      .max(50, "Document number must not exceed 50 characters."),
     documentType: z
       .string()
       .trim()
@@ -99,7 +101,27 @@ export const createOrdinanceBodySchema = z
     relatedOrdinances: nullableOptionalTrimmedString(5000),
     details: nullableOptionalTrimmedString(20000)
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    const prefix = getDocumentNumberPrefix(data.documentType);
+    if (!prefix) return;
+    const formatted = formatDocumentNumber(data.documentType, data.number);
+    if (!formatted) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["number"],
+        message: `Include the document number after "${prefix.trim()}".`
+      });
+      return;
+    }
+    if (formatted.length > 50) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["number"],
+        message: "Document number must not exceed 50 characters."
+      });
+    }
+  });
 
 export const createOrdinanceSchema = createOrdinanceBodySchema;
 
@@ -117,8 +139,8 @@ export const updateOrdinanceBodySchema = z
     number: z
       .string()
       .trim()
-      .min(1, "Ordinance number cannot be empty.")
-      .max(50, "Ordinance number must not exceed 50 characters.")
+      .min(1, "Document number cannot be empty.")
+      .max(50, "Document number must not exceed 50 characters.")
       .optional(),
     documentType: z
       .string()
@@ -139,7 +161,28 @@ export const updateOrdinanceBodySchema = z
     details: nullableOptionalTrimmedString(20000),
     removeFile: booleanFlagSchema.optional()
   })
-  .strict();
+  .strict()
+  .superRefine((data, ctx) => {
+    if (!data.number || !data.documentType) return;
+    const prefix = getDocumentNumberPrefix(data.documentType);
+    if (!prefix) return;
+    const formatted = formatDocumentNumber(data.documentType, data.number);
+    if (!formatted) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["number"],
+        message: `Include the document number after "${prefix.trim()}".`
+      });
+      return;
+    }
+    if (formatted.length > 50) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["number"],
+        message: "Document number must not exceed 50 characters."
+      });
+    }
+  });
 
 export const updateOrdinanceSchema = updateOrdinanceBodySchema;
 

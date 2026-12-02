@@ -13,7 +13,7 @@ export function AuthLayout() {
             className="inline-flex min-h-[40px] items-center gap-2 rounded-md text-sm font-medium text-subtle-foreground transition-colors hover:text-primary"
           >
             <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            <span>Back to Public Ordinances Portal</span>
+            <span>Back to Public Records Portal</span>
           </Link>
         </div>
 
@@ -27,7 +27,7 @@ export function AuthLayout() {
 
         <footer className="mx-auto w-full max-w-[420px] text-center">
           <p className="text-xs text-muted-foreground">
-            CARES Legislative &amp; Ordinances Management System
+            CARES Archiving &amp; Records Management System
           </p>
         </footer>
       </div>

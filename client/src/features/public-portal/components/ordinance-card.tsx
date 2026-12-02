@@ -25,7 +25,7 @@ export function OrdinanceCard({
   const docketLabel =
     item.number && item.number.trim().length > 0 ? item.number.trim() : "Unnumbered";
   const titleLabel =
-    item.title && item.title.trim().length > 0 ? item.title.trim() : "Untitled Ordinance";
+    item.title && item.title.trim().length > 0 ? item.title.trim() : "Untitled Record";
   const sponsorLabel =
     item.sponsor && item.sponsor.trim().length > 0
       ? item.sponsor.trim()

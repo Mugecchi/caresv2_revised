@@ -30,7 +30,7 @@ export function usePublicOrdinanceDetail(id: number | null) {
     queryKey: queryKeys.publicOrdinances.detail(id ?? 0),
     queryFn: () => {
       if (id === null) {
-        throw new Error("Invalid ordinance identifier.");
+        throw new Error("Invalid record identifier.");
       }
       return fetchPublicOrdinanceDetail(id);
     },

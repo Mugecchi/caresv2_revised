@@ -173,7 +173,7 @@ export class PublicPortalService {
     });
 
     if (!record) {
-      throw new NotFoundError("Ordinance not found.");
+      throw new NotFoundError("Record not found.");
     }
 
     const related = await resolveRelatedOrdinances(
@@ -196,7 +196,7 @@ export class PublicPortalService {
     });
 
     if (!record) {
-      throw new NotFoundError("Ordinance not found.");
+      throw new NotFoundError("Record not found.");
     }
 
     const file = await resolveStoredFilePath(this.uploadsDir, record.file_path);

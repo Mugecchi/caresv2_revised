@@ -27,10 +27,31 @@ October 14, 2026, Cauayan City, Isabela.
     });
 
     expect(parsed.documentType).toBe("Office Order");
-    expect(parsed.number).toBe("2026-171");
+    expect(parsed.number).toBe("OO no. 2026-171");
     expect(parsed.title).toContain("Bahay Pag-Asa");
     expect(parsed.dateIssued).toBe("2026-10-14");
     expect(parsed.sponsor).toBe("Office of the City Mayor");
+  });
+
+  it("extracts Executive Order fields formatted as EO no. YYYY-NNN", () => {
+    const sample = `
+Republic of the Philippines
+Province of Isabela
+CITY OF CAUAYAN
+OFFICE OF THE CITY MAYOR
+Executive Order No. 1
+Series of 2026
+SUBJECT: REORGANIZATION OF THE CITY DISASTER RISK REDUCTION COUNCIL
+DATE: January 12, 2026
+`;
+
+    const parsed = parseLegislativeDocument(sample, {
+      fileName: "EO 2026-001.pdf"
+    });
+
+    expect(parsed.documentType).toBe("Executive Order");
+    expect(parsed.number).toBe("EO no. 2026-001");
+    expect(parsed.dateIssued).toBe("2026-01-12");
   });
 
   it("extracts Resolution fields with em-dash number, ALL-CAPS Sponsor normalization, and references", () => {
@@ -70,7 +91,7 @@ Issued this 7" day of October 2026, in the City of Cauayan, Isabela.
     const parsed = parseLegislativeDocument(sample, { fileName: "MEMO DAGYAW.pdf" });
 
     expect(parsed.documentType).toBe("Memo");
-    expect(parsed.number).toBeNull();
+    expect(parsed.number).toBe("2026");
     expect(parsed.title).toBe("ATTENDANCE TO THE DAGYAW TOWN HALL MEETING");
     expect(parsed.dateIssued).toBe("2026-10-07");
     expect(parsed.sponsor).toBe("City Mayor");

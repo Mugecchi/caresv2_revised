@@ -252,3 +252,43 @@ export async function incrementOrdinanceDownloadCount(
     Prisma.sql`UPDATE ordinances SET download_count = COALESCE(download_count, 0) + 1 WHERE id = ${ordinanceId} AND is_deleted = false`
   );
 }
+
+/**
+ * Dialect-safe case-insensitive duplicate check for active (non-deleted) records
+ * sharing the same `document_type` and any equivalent `number` key.
+ * Executes identically on both MySQL (production) and PostgreSQL (dev mirror).
+ */
+export async function findDuplicateActiveDocumentNumber(
+  db: Pick<DbTransactionClient, "$queryRaw">,
+  documentType: string,
+  candidateLowerNumbers: readonly string[],
+  excludeId?: number
+): Promise<{ id: number; number: string | null } | null> {
+  if (candidateLowerNumbers.length === 0) {
+    return null;
+  }
+
+  const normalizedType = documentType.trim().toLowerCase();
+  const rows = await db.$queryRaw<Array<{ id: number; number: string | null }>>(
+    excludeId !== undefined
+      ? Prisma.sql`
+          SELECT id, number
+          FROM ordinances
+          WHERE is_deleted = false
+            AND id <> ${excludeId}
+            AND LOWER(TRIM(COALESCE(document_type, ''))) = ${normalizedType}
+            AND LOWER(TRIM(COALESCE(number, ''))) IN (${Prisma.join(candidateLowerNumbers)})
+          LIMIT 1
+        `
+      : Prisma.sql`
+          SELECT id, number
+          FROM ordinances
+          WHERE is_deleted = false
+            AND LOWER(TRIM(COALESCE(document_type, ''))) = ${normalizedType}
+            AND LOWER(TRIM(COALESCE(number, ''))) IN (${Prisma.join(candidateLowerNumbers)})
+          LIMIT 1
+        `
+  );
+
+  return rows[0] ?? null;
+}

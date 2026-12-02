@@ -157,7 +157,7 @@ export function DashboardPage() {
 
           <Button render={<Link to="/admin/ordinances/new" />} className="min-h-[40px]">
             <Plus className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
-            New Ordinance
+            New Record
           </Button>
         </div>
       </div>
@@ -178,7 +178,7 @@ export function DashboardPage() {
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
             <KpiMetricCard
-              label="Active Ordinances"
+              label="Active Records"
               value={data.kpis.activeOrdinances}
               icon={FileText}
               tone="primary"
@@ -301,15 +301,15 @@ export function DashboardPage() {
 
             <Card className="xl:col-span-5">
               <CardHeader>
-                <CardTitle>Active Ordinances by Lifecycle Status</CardTitle>
+                <CardTitle>Active Records by Lifecycle Status</CardTitle>
                 <CardDescription>
-                  Distribution of published non-deleted legislative records by status.
+                  Distribution of published non-deleted records by status.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 {data.byStatus.length === 0 ? (
                   <div className="flex h-[240px] items-center justify-center rounded-md border border-dashed border-border bg-background/60 px-4 text-center text-sm text-muted-foreground">
-                    No active ordinances recorded yet.
+                    No active records yet.
                   </div>
                 ) : (
                   <div className="h-[240px] w-full sm:h-[270px]">
@@ -344,7 +344,7 @@ export function DashboardPage() {
                             color: "#0F172A"
                           }}
                         />
-                        <Bar dataKey="count" name="Ordinances" radius={[0, 4, 4, 0]}>
+                        <Bar dataKey="count" name="Records" radius={[0, 4, 4, 0]}>
                           {data.byStatus.map((entry, index) => (
                             <Cell
                               key={entry.label}
@@ -365,9 +365,9 @@ export function DashboardPage() {
           <section className="grid grid-cols-1 gap-6 xl:grid-cols-12">
             <Card className="xl:col-span-5">
               <CardHeader>
-                <CardTitle>Active Ordinances by Document Type</CardTitle>
+                <CardTitle>Active Records by Document Type</CardTitle>
                 <CardDescription>
-                  Breakdown across ordinances, resolutions, and other enactments.
+                  Breakdown across all document types.
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -424,13 +424,13 @@ export function DashboardPage() {
             <Card className="xl:col-span-7 overflow-hidden">
               <CardHeader className="flex-row items-center justify-between gap-2">
                 <div>
-                  <CardTitle>Top 5 Most Downloaded Ordinances</CardTitle>
+                  <CardTitle>Top 5 Most Downloaded Records</CardTitle>
                   <CardDescription>
-                    Highest public document downloads across active enactments.
+                    Highest public document downloads across active records.
                   </CardDescription>
                 </div>
                 <Button variant="ghost" size="sm" render={<Link to="/admin/ordinances" />}>
-                  All Ordinances
+                  All Records
                   <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden="true" />
                 </Button>
               </CardHeader>
@@ -438,7 +438,7 @@ export function DashboardPage() {
                 {data.topDownloadedOrdinances.length === 0 ? (
                   <div className="px-6 pb-6">
                     <div className="flex h-[200px] items-center justify-center rounded-md border border-dashed border-border bg-background/60 px-4 text-center text-sm text-muted-foreground">
-                      No ordinance downloads recorded yet.
+                      No record downloads recorded yet.
                     </div>
                   </div>
                 ) : (
@@ -468,7 +468,7 @@ export function DashboardPage() {
                               title={item.title ?? undefined}
                               className="line-clamp-1 font-medium text-foreground hover:text-primary"
                             >
-                              {item.title || "Untitled Ordinance"}
+                              {item.title || "Untitled Record"}
                             </Link>
                             {item.documentType ? (
                               <div className="mt-1">
@@ -539,7 +539,7 @@ export function DashboardPage() {
                               to={`/admin/ordinances/${entry.ordinanceId}`}
                               className="inline-flex items-center rounded-sm border border-primary-subtle-border bg-primary-subtle px-1.5 py-0.5 font-mono text-[11px] font-medium text-primary hover:underline"
                             >
-                              {entry.ordinanceNumber || `Ordinance #${entry.ordinanceId}`}
+                              {entry.ordinanceNumber || `Record #${entry.ordinanceId}`}
                             </Link>
                           ) : null}
                         </div>

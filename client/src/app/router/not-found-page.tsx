@@ -15,7 +15,7 @@ export function NotFoundPage() {
   const returnTo = isBackofficeContext ? "/admin/dashboard" : "/";
   const returnLabel = isBackofficeContext
     ? "Return to Dashboard"
-    : "Return to Ordinances Directory";
+    : "Return to Records Directory";
 
   return (
     <div className="mx-auto my-12 w-full max-w-md px-4 sm:my-16">

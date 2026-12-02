@@ -243,7 +243,7 @@ export function AuditLogsPage() {
                       <TableHead className="w-44">Timestamp</TableHead>
                       <TableHead className="w-48">Actor</TableHead>
                       <TableHead>Action</TableHead>
-                      <TableHead className="w-44">Ordinance</TableHead>
+                      <TableHead className="w-44">Record</TableHead>
                       {isAdmin ? (
                         <TableHead className="w-28 text-right">Archive</TableHead>
                       ) : null}
