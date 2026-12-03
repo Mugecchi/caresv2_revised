@@ -230,8 +230,8 @@ export function OrdinancesListPage() {
                 }}
                 className="sm:col-span-2 lg:w-44 lg:shrink-0"
               >
-                <option value="newest">Newest First</option>
-                <option value="oldest">Oldest First</option>
+                <option value="newest">Date Issued (Newest)</option>
+                <option value="oldest">Date Issued (Oldest)</option>
                 <option value="most_downloaded">Most Downloaded</option>
                 <option value="number_asc">Number (A–Z)</option>
                 <option value="number_desc">Number (Z–A)</option>

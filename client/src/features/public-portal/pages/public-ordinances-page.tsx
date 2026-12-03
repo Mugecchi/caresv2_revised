@@ -47,10 +47,10 @@ import { queryKeys } from "@/lib/query-keys";
 import { cn } from "@/lib/utils";
 
 const SORT_LABELS: Record<OrdinanceSortOption, string> = {
-  newest: "Newest first",
-  oldest: "Oldest first",
-  number_asc: "Docket number (A-Z)",
-  number_desc: "Docket number (Z-A)",
+  newest: "Date issued (Newest)",
+  oldest: "Date issued (Oldest)",
+  number_asc: "Document number (A-Z)",
+  number_desc: "Document number (Z-A)",
   most_downloaded: "Most downloaded"
 };
 

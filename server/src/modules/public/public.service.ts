@@ -15,7 +15,10 @@ import {
   type Prisma
 } from "../../core/database/index.js";
 import { NotFoundError } from "../../core/errors/app-error.js";
-import { extractYearFromDateString } from "../../core/utils/date-helpers.js";
+import {
+  extractYearFromDateString,
+  parseLegacyDateToTimestamp
+} from "../../core/utils/date-helpers.js";
 import {
   resolveStoredFilePath,
   type ResolvedStoredFile
@@ -87,6 +90,83 @@ export function buildOrdinanceSearchWhere(filters: {
   return andClauses.length > 0 ? { AND: andClauses } : {};
 }
 
+export async function findOrdinancesPageSorted(
+  db: DbClient,
+  where: Prisma.ordinancesWhereInput,
+  sort: OrdinanceSort,
+  page: number,
+  limit: number
+) {
+  const skip = (page - 1) * limit;
+
+  if (sort === "newest" || sort === "oldest") {
+    const candidates = await db.ordinances.findMany({
+      where,
+      select: {
+        id: true,
+        date_issued: true
+      }
+    });
+
+    const direction = sort === "oldest" ? 1 : -1;
+    const decorated = candidates.map((row) => ({
+      id: row.id,
+      timestamp: parseLegacyDateToTimestamp(row.date_issued)
+    }));
+
+    decorated.sort((a, b) => {
+      if (a.timestamp !== null && b.timestamp !== null) {
+        if (a.timestamp !== b.timestamp) {
+          return (a.timestamp - b.timestamp) * direction;
+        }
+        return (a.id - b.id) * direction;
+      }
+      if (a.timestamp !== null) return -1;
+      if (b.timestamp !== null) return 1;
+      return (a.id - b.id) * direction;
+    });
+
+    const total = decorated.length;
+    const pageIds = decorated.slice(skip, skip + limit).map((item) => item.id);
+    if (pageIds.length === 0) {
+      return { total, rows: [] };
+    }
+
+    const unorderedRows = await db.ordinances.findMany({
+      where: { id: { in: pageIds } },
+      include: {
+        _count: {
+          select: { documentation_reports: true }
+        }
+      }
+    });
+
+    const byId = new Map(unorderedRows.map((row) => [row.id, row]));
+    const rows = pageIds
+      .map((id) => byId.get(id))
+      .filter((row): row is NonNullable<typeof row> => row !== undefined);
+
+    return { total, rows };
+  }
+
+  const [total, rows] = await Promise.all([
+    db.ordinances.count({ where }),
+    db.ordinances.findMany({
+      where,
+      orderBy: buildOrdinanceOrderBy(sort),
+      skip,
+      take: limit,
+      include: {
+        _count: {
+          select: { documentation_reports: true }
+        }
+      }
+    })
+  ]);
+
+  return { total, rows };
+}
+
 export class PublicPortalService {
   constructor(
     private readonly db: DbClient,
@@ -101,21 +181,13 @@ export class PublicPortalService {
       ...buildOrdinanceSearchWhere(query)
     };
 
-    const skip = (query.page - 1) * query.limit;
-    const [total, rows] = await Promise.all([
-      this.db.ordinances.count({ where }),
-      this.db.ordinances.findMany({
-        where,
-        orderBy: buildOrdinanceOrderBy(query.sort),
-        skip,
-        take: query.limit,
-        include: {
-          _count: {
-            select: { documentation_reports: true }
-          }
-        }
-      })
-    ]);
+    const { total, rows } = await findOrdinancesPageSorted(
+      this.db,
+      where,
+      query.sort,
+      query.page,
+      query.limit
+    );
 
     return {
       items: rows.map(mapPublicOrdinanceListItem),

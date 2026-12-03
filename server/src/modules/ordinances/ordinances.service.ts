@@ -28,8 +28,8 @@ import {
 } from "../../core/utils/file-security.js";
 import { buildPaginationMeta } from "../../core/utils/pagination.js";
 import {
-  buildOrdinanceOrderBy,
-  buildOrdinanceSearchWhere
+  buildOrdinanceSearchWhere,
+  findOrdinancesPageSorted
 } from "../public/public.service.js";
 import {
   mapOrdinanceDetail,
@@ -58,21 +58,13 @@ export class OrdinancesService {
       ...buildOrdinanceSearchWhere(query)
     };
 
-    const skip = (query.page - 1) * query.limit;
-    const [total, rows] = await Promise.all([
-      this.db.ordinances.count({ where }),
-      this.db.ordinances.findMany({
-        where,
-        orderBy: buildOrdinanceOrderBy(query.sort),
-        skip,
-        take: query.limit,
-        include: {
-          _count: {
-            select: { documentation_reports: true }
-          }
-        }
-      })
-    ]);
+    const { total, rows } = await findOrdinancesPageSorted(
+      this.db,
+      where,
+      query.sort,
+      query.page,
+      query.limit
+    );
 
     return {
       items: rows.map(mapOrdinanceSummary),

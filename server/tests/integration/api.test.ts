@@ -425,6 +425,83 @@ describe("CARES Full-Stack REST API Integration Tests (Real PostgreSQL Dev DB)",
     createdOrdinanceIds.push(memo2.body.data.id as number);
   });
 
+  it("sorts records by date_issued by default (newest first, undated last) across ISO and legacy formats", async () => {
+    const tag = `SORTTEST_${Date.now()}`;
+
+    // Insert in reverse chronological order so DB id order contradicts date_issued order
+    const newestRec = await db.ordinances.create({
+      data: {
+        title: `${tag} Newest ISO`,
+        number: `ST-${Date.now()}-1`,
+        document_type: "Resolution",
+        status: "Approved",
+        date_issued: "2098-11-20",
+        is_deleted: false
+      }
+    });
+    const middleLegacyRec = await db.ordinances.create({
+      data: {
+        title: `${tag} Middle Legacy`,
+        number: `ST-${Date.now()}-2`,
+        document_type: "Resolution",
+        status: "Approved",
+        date_issued: "March 5, 2097",
+        is_deleted: false
+      }
+    });
+    const oldestHigherIdRec = await db.ordinances.create({
+      data: {
+        title: `${tag} Oldest Higher ID`,
+        number: `ST-${Date.now()}-3`,
+        document_type: "Resolution",
+        status: "Approved",
+        date_issued: "2095-01-10",
+        is_deleted: false
+      }
+    });
+    const undatedHighestIdRec = await db.ordinances.create({
+      data: {
+        title: `${tag} Undated`,
+        number: `ST-${Date.now()}-4`,
+        document_type: "Resolution",
+        status: "Approved",
+        date_issued: null,
+        is_deleted: false
+      }
+    });
+
+    createdOrdinanceIds.push(
+      newestRec.id,
+      middleLegacyRec.id,
+      oldestHigherIdRec.id,
+      undatedHighestIdRec.id
+    );
+
+    const defaultRes = await request(app)
+      .get("/api/v1/public/ordinances")
+      .query({ search: tag, limit: 10 });
+    expect(defaultRes.status).toBe(200);
+    const defaultIds = (defaultRes.body.data as Array<{ id: number }>).map((r) => r.id);
+    expect(defaultIds).toEqual([
+      newestRec.id,
+      middleLegacyRec.id,
+      oldestHigherIdRec.id,
+      undatedHighestIdRec.id
+    ]);
+
+    const oldestRes = await request(app)
+      .get("/api/v1/public/ordinances")
+      .query({ search: tag, sort: "oldest", limit: 10 });
+    expect(oldestRes.status).toBe(200);
+    const oldestIds = (oldestRes.body.data as Array<{ id: number }>).map((r) => r.id);
+    expect(oldestIds).toEqual([
+      oldestHigherIdRec.id,
+      middleLegacyRec.id,
+      newestRec.id,
+      undatedHighestIdRec.id
+    ]);
+  });
+
   it("enforces strict rate limiting on login when rate limiting is enabled (429)", async () => {
     const rateLimitedApp = createApp({
       db,

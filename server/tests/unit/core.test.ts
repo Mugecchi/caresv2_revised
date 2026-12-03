@@ -14,7 +14,10 @@ import {
   updateProfileRequestSchema
 } from "@repo/shared";
 import { buildCsvDocument, escapeCsvCell } from "../../src/core/utils/csv.js";
-import { extractYearFromDateString } from "../../src/core/utils/date-helpers.js";
+import {
+  extractYearFromDateString,
+  parseLegacyDateToTimestamp
+} from "../../src/core/utils/date-helpers.js";
 import {
   normalizeLegacyRelativePath,
   resolveStoredFilePath,
@@ -144,6 +147,14 @@ describe("Core Security & Production-Compatibility Unit Tests", () => {
       expect(extractYearFromDateString("May 12, 2023")).toBe("2023");
       expect(extractYearFromDateString("15/03/2024")).toBe("2024");
       expect(extractYearFromDateString(null)).toBeNull();
+
+      expect(parseLegacyDateToTimestamp("2026-10-14")).toBe(Date.UTC(2026, 9, 14));
+      expect(parseLegacyDateToTimestamp("October 14, 2026")).toBe(Date.UTC(2026, 9, 14));
+      expect(parseLegacyDateToTimestamp("07 October 2026")).toBe(Date.UTC(2026, 9, 7));
+      expect(parseLegacyDateToTimestamp("15/03/2024")).toBe(Date.UTC(2024, 2, 15));
+      expect(parseLegacyDateToTimestamp("2025")).toBe(Date.UTC(2025, 0, 1));
+      expect(parseLegacyDateToTimestamp("Undated")).toBeNull();
+      expect(parseLegacyDateToTimestamp(null)).toBeNull();
     });
 
     it("rejects privilege-escalation keys on strict profile & ordinance schemas", () => {
